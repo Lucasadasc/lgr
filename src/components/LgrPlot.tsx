@@ -46,11 +46,11 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     const allX: number[] = [];
     const allY: number[] = [];
 
-    solution.poles.forEach((p) => {
+    solution.poles.forEach(p => {
       allX.push(p.re);
       allY.push(Math.abs(p.im));
     });
-    solution.zeros.forEach((z) => {
+    solution.zeros.forEach(z => {
       allX.push(z.re);
       allY.push(Math.abs(z.im));
     });
@@ -60,21 +60,21 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     }
 
     if (solution.imaginaryCrossings.length > 0) {
-      solution.imaginaryCrossings.forEach((c) => allY.push(c.omega));
+      solution.imaginaryCrossings.forEach(c => allY.push(c.omega));
     }
 
     // Include real-axis breakaway/break-in points so the locus is not clipped
     // before a branch reaches its next real-axis intersection.
-    solution.validBreakaways.forEach((b) => {
+    solution.validBreakaways.forEach(b => {
       allX.push(b.s.re);
       allY.push(Math.abs(b.s.im));
     });
 
     // Include the useful visible portion of the trajectories without letting
     // the branch that tends to infinity determine the entire viewport.
-    const locusExtent = Math.max(...allX.map((x) => Math.abs(x)), 1) * 3;
-    solution.trajectories.forEach((branch) => {
-      branch.forEach((point) => {
+    const locusExtent = Math.max(...allX.map(x => Math.abs(x)), 1) * 3;
+    solution.trajectories.forEach(branch => {
+      branch.forEach(point => {
         if (Math.abs(point.re) <= locusExtent) {
           allX.push(point.re);
           allY.push(Math.abs(point.im));
@@ -119,7 +119,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
         y: cy - (im - view.centerY) * view.scale,
       };
     },
-    [view]
+    [view],
   );
 
   const screenToMath = useCallback(
@@ -131,7 +131,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
         im: view.centerY - (y - cy) / view.scale,
       };
     },
-    [view]
+    [view],
   );
 
   // Render Canvas
@@ -260,10 +260,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       for (const rad of solution.asymptotes.anglesRad) {
         ctx.beginPath();
         ctx.moveTo(sigmaScreen.x, sigmaScreen.y);
-        ctx.lineTo(
-          sigmaScreen.x + rayLength * Math.cos(rad),
-          sigmaScreen.y - rayLength * Math.sin(rad)
-        );
+        ctx.lineTo(sigmaScreen.x + rayLength * Math.cos(rad), sigmaScreen.y - rayLength * Math.sin(rad));
         ctx.stroke();
       }
       ctx.setLineDash([]);
@@ -303,11 +300,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
 
           ctx.fillStyle = '#fed7aa';
           ctx.font = '10px Fira Code, monospace';
-          ctx.fillText(
-            `${idx === 0 ? '+' : '-'}${cross.omega}j (K=${cross.kLim})`,
-            pt.x + 10,
-            pt.y + 3
-          );
+          ctx.fillText(`${idx === 0 ? '+' : '-'}${cross.omega}j (K=${cross.kLim})`, pt.x + 10, pt.y + 3);
         });
       }
     }
@@ -336,7 +329,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       ctx.shadowBlur = 0;
 
       // Departure angle tangents for complex poles
-      solution.departureAngles.forEach((dep) => {
+      solution.departureAngles.forEach(dep => {
         const poleScreen = mathToScreen(dep.point.re, dep.point.im, width, h);
         const arrowLen = 35;
         const rad = dep.angleRad;
@@ -363,7 +356,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       // Draw dashed vectors to all poles
       ctx.setLineDash([3, 3]);
       ctx.lineWidth = 1.2;
-      solution.poles.forEach((p) => {
+      solution.poles.forEach(p => {
         const pScreen = mathToScreen(p.re, p.im, width, h);
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.6)';
         ctx.beginPath();
@@ -373,7 +366,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       });
 
       // Draw dashed vectors to all zeros
-      solution.zeros.forEach((z) => {
+      solution.zeros.forEach(z => {
         const zScreen = mathToScreen(z.re, z.im, width, h);
         ctx.strokeStyle = 'rgba(6, 182, 212, 0.6)';
         ctx.beginPath();
@@ -401,7 +394,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       ctx.fillText(
         `s₁ (${testPoint.re}, ${testPoint.im > 0 ? '+' : ''}${testPoint.im}j)`,
         tpScreen.x + 8,
-        tpScreen.y - 8
+        tpScreen.y - 8,
       );
     }
 
@@ -411,7 +404,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       ctx.strokeStyle = '#06b6d4';
       ctx.fillStyle = isDark ? '#060911' : '#ffffff';
 
-      solution.zeros.forEach((z) => {
+      solution.zeros.forEach(z => {
         const pt = mathToScreen(z.re, z.im, width, h);
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 6, 0, 2 * Math.PI);
@@ -431,7 +424,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = '#ef4444';
 
-      solution.poles.forEach((p) => {
+      solution.poles.forEach(p => {
         const pt = mathToScreen(p.re, p.im, width, h);
         const s = 6;
         ctx.beginPath();
@@ -465,7 +458,7 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     if (isDragging) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
-      setView((prev) => ({
+      setView(prev => ({
         ...prev,
         centerX: prev.centerX - dx / prev.scale,
         centerY: prev.centerY + dy / prev.scale,
@@ -484,8 +477,8 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     let nearest: LgrTrajectoryPoint | null = null;
     let minDist = Infinity;
 
-    solution.trajectories.forEach((branch) => {
-      branch.forEach((pt) => {
+    solution.trajectories.forEach(branch => {
+      branch.forEach(pt => {
         const dist = Math.hypot(pt.re - mPt.re, pt.im - mPt.im);
         if (dist < minDist && dist * view.scale < 16) {
           minDist = dist;
@@ -530,14 +523,14 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     if (!interactive) return;
     e.preventDefault();
     const zoomFactor = e.deltaY < 0 ? 1.15 : 0.87;
-    setView((prev) => ({
+    setView(prev => ({
       ...prev,
       scale: Math.min(Math.max(prev.scale * zoomFactor, 8), 350),
     }));
   };
 
-  const zoomIn = () => setView((p) => ({ ...p, scale: Math.min(p.scale * 1.25, 350) }));
-  const zoomOut = () => setView((p) => ({ ...p, scale: Math.max(p.scale * 0.8, 8) }));
+  const zoomIn = () => setView(p => ({ ...p, scale: Math.min(p.scale * 1.25, 350) }));
+  const zoomOut = () => setView(p => ({ ...p, scale: Math.max(p.scale * 0.8, 8) }));
 
   return (
     <div className="plot-container" ref={containerRef}>
@@ -571,18 +564,30 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
         />
 
         {hoverInfo && (
-          <div
-            className="canvas-tooltip"
-            style={{ left: `${hoverInfo.x}px`, top: `${hoverInfo.y}px` }}
-          >
-            <div><strong>s:</strong> {hoverInfo.re} {hoverInfo.im >= 0 ? '+' : ''}{hoverInfo.im}j</div>
-            {hoverInfo.k !== undefined && <div><strong>Ganho K:</strong> {hoverInfo.k}</div>}
+          <div className="canvas-tooltip" style={{ left: `${hoverInfo.x}px`, top: `${hoverInfo.y}px` }}>
+            <div>
+              <strong>s:</strong> {hoverInfo.re} {hoverInfo.im >= 0 ? '+' : ''}
+              {hoverInfo.im}j
+            </div>
+            {hoverInfo.k !== undefined && (
+              <div>
+                <strong>Ganho K:</strong> {hoverInfo.k}
+              </div>
+            )}
             {hoverInfo.zeta !== undefined && hoverInfo.zeta > 0 && (
               <>
-                <div><strong>Amortecimento (ζ):</strong> {hoverInfo.zeta}</div>
-                <div><strong>Freq. Natural (ωₙ):</strong> {hoverInfo.wn} rad/s</div>
-                <div><strong>Sobressinal (OS%):</strong> {hoverInfo.os}%</div>
-                <div><strong>Tempo Acomod. (Tₛ 2%):</strong> ~{hoverInfo.ts} s</div>
+                <div>
+                  <strong>Amortecimento (ζ):</strong> {hoverInfo.zeta}
+                </div>
+                <div>
+                  <strong>Freq. Natural (ωₙ):</strong> {hoverInfo.wn} rad/s
+                </div>
+                <div>
+                  <strong>Sobressinal (OS%):</strong> {hoverInfo.os}%
+                </div>
+                <div>
+                  <strong>Tempo Acomod. (Tₛ 2%):</strong> ~{hoverInfo.ts} s
+                </div>
               </>
             )}
           </div>
@@ -591,11 +596,15 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
 
       <div className="plot-legend">
         <div className="legend-item">
-          <span className="legend-icon" style={{ color: '#ef4444' }}>×</span>
+          <span className="legend-icon" style={{ color: '#ef4444' }}>
+            ×
+          </span>
           <span>Pólos (K=0)</span>
         </div>
         <div className="legend-item">
-          <span className="legend-icon" style={{ color: '#06b6d4' }}>○</span>
+          <span className="legend-icon" style={{ color: '#06b6d4' }}>
+            ○
+          </span>
           <span>Zeros (K→∞)</span>
         </div>
         {stepNumber >= 4 && (
@@ -606,19 +615,39 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
         )}
         {stepNumber >= 7 && solution.asymptotes.numAsymptotes > 0 && (
           <div className="legend-item">
-            <span style={{ display: 'inline-block', width: 12, height: 2, borderTop: '2px dashed #eab308', marginRight: 4 }} />
+            <span
+              style={{ display: 'inline-block', width: 12, height: 2, borderTop: '2px dashed #eab308', marginRight: 4 }}
+            />
             <span>Assíntotas</span>
           </div>
         )}
         {stepNumber >= 8 && solution.validBreakaways.length > 0 && (
           <div className="legend-item">
-            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#ec4899', marginRight: 4 }} />
+            <span
+              style={{
+                display: 'inline-block',
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: '#ec4899',
+                marginRight: 4,
+              }}
+            />
             <span>Saída/Entrada</span>
           </div>
         )}
         {stepNumber >= 9 && solution.imaginaryCrossings.length > 0 && (
           <div className="legend-item">
-            <span style={{ display: 'inline-block', width: 8, height: 8, background: '#f97316', transform: 'rotate(45deg)', marginRight: 4 }} />
+            <span
+              style={{
+                display: 'inline-block',
+                width: 8,
+                height: 8,
+                background: '#f97316',
+                transform: 'rotate(45deg)',
+                marginRight: 4,
+              }}
+            />
             <span>Cruzamento jω</span>
           </div>
         )}
@@ -632,3 +661,4 @@ export const LgrPlot: React.FC<LgrPlotProps> = ({
     </div>
   );
 };
+

@@ -1,22 +1,11 @@
-import MemoriaDiscretizacao from "./MemoriaDiscretizacao";
-import { useMemo } from "react";
-import Formula, { complexoParaLatex } from "../Formula";
-import type { ResultadoProjeto } from "../../lib/controladores";
-import {
-  discretizarProjeto,
-  type MetodoDiscreto,
-} from "../../lib/controladores/discretizacao";
-import {
-  numeroLatex as n,
-  tfLatex,
-  METODOS_DISCRETOS,
-  equacaoDiferencas,
-} from "../../lib/controladores/formatacao";
+import MemoriaDiscretizacao from './MemoriaDiscretizacao';
+import { useMemo } from 'react';
+import Formula, { complexoParaLatex } from '../Formula';
+import type { ResultadoProjeto } from '../../lib/controladores';
+import { discretizarProjeto, type MetodoDiscreto } from '../../lib/controladores/discretizacao';
+import { numeroLatex as n, tfLatex, METODOS_DISCRETOS, equacaoDiferencas } from '../../lib/controladores/formatacao';
 
-import {
-  configuracaoDiscreta,
-  type DadosDiscretizacao,
-} from "./dadosDiscretizacao";
+import { configuracaoDiscreta, type DadosDiscretizacao } from './dadosDiscretizacao';
 
 export default function DiscretizacaoControlador({
   r,
@@ -38,7 +27,7 @@ export default function DiscretizacaoControlador({
     } catch (e) {
       return {
         resultado: null,
-        erro: e instanceof Error ? e.message : "Falha na discretização.",
+        erro: e instanceof Error ? e.message : 'Falha na discretização.',
       };
     }
   }, [r, dados]);
@@ -50,11 +39,10 @@ export default function DiscretizacaoControlador({
         <div className="grid2 no-print">
           <label>
             Método
-            <select className="form-input"
+            <select
+              className="form-input"
               value={dados.metodo}
-              onChange={(e) =>
-                aoEditar({ ...dados, metodo: e.target.value as MetodoDiscreto })
-              }
+              onChange={e => aoEditar({ ...dados, metodo: e.target.value as MetodoDiscreto })}
             >
               {Object.entries(METODOS_DISCRETOS).map(([id, m]) => (
                 <option value={id} key={id}>
@@ -65,22 +53,24 @@ export default function DiscretizacaoControlador({
           </label>
           <label>
             Período T em segundos
-            <input className="form-input"
+            <input
+              className="form-input"
               type="number"
               min="0"
               step="any"
               value={dados.periodo}
-              onChange={(e) => aoEditar({ ...dados, periodo: e.target.value })}
+              onChange={e => aoEditar({ ...dados, periodo: e.target.value })}
             />
           </label>
           <label>
             Função a discretizar
-            <select className="form-input"
+            <select
+              className="form-input"
               value={dados.alvo}
-              onChange={(e) =>
+              onChange={e =>
                 aoEditar({
                   ...dados,
-                  alvo: e.target.value as DadosDiscretizacao["alvo"],
+                  alvo: e.target.value as DadosDiscretizacao['alvo'],
                 })
               }
             >
@@ -89,12 +79,11 @@ export default function DiscretizacaoControlador({
             </select>
           </label>
           <label className="opcao-discretizacao">
-            <input className="form-input"
+            <input
+              className="form-input"
               type="checkbox"
               checked={dados.incluir}
-              onChange={(e) =>
-                aoEditar({ ...dados, incluir: e.target.checked })
-              }
+              onChange={e => aoEditar({ ...dados, incluir: e.target.checked })}
             />
             Incluir discretização na impressão
           </label>
@@ -109,58 +98,39 @@ export default function DiscretizacaoControlador({
         )}
         {p && d && (
           <>
-            <div
-              className={`memoria-completa${completa ? "" : " memoria-recolhida"}`}
-            >
+            <div className={`memoria-completa${completa ? '' : ' memoria-recolhida'}`}>
               <p>
-                Substituímos s em cada potência, eliminamos os denominadores
-                comuns e normalizamos pelo primeiro coeficiente do denominador.
+                Substituímos s em cada potência, eliminamos os denominadores comuns e normalizamos pelo primeiro
+                coeficiente do denominador.
               </p>
               <Formula latex={`F(s)=${tfLatex(p.continua)}`} />
               <MemoriaDiscretizacao d={d} />
             </div>
-            <Formula
-              latex={`${dados.alvo === "Gc" ? "G_c" : "L"}(z)=${tfLatex(d, "z")}`}
-            />
-            <p className="ajuda">
-              e[k] é a entrada da função selecionada e u[k] é a saída.
-            </p>
+            <Formula latex={`${dados.alvo === 'Gc' ? 'G_c' : 'L'}(z)=${tfLatex(d, 'z')}`} />
+            <p className="ajuda">e[k] é a entrada da função selecionada e u[k] é a saída.</p>
             <Formula latex={equacaoDiferencas(d)} />
             {!d.causal && (
               <p className="badge-warn">
-                Esta aproximação exige {d.avanco} amostra(s) futura(s) da
-                entrada. A equação não é causal.
+                Esta aproximação exige {d.avanco} amostra(s) futura(s) da entrada. A equação não é causal.
               </p>
             )}
-            <p
-              className={
-                p.estabilidade === "estavel" ? "badge-ok" : "badge-warn"
-              }
-            >
-              {p.estabilidade === "estavel"
-                ? "A função discretizada tem todos os polos dentro do círculo unitário."
-                : p.estabilidade === "instavel"
-                  ? "A função discretizada tem polos fora do círculo unitário."
-                  : "A função discretizada tem polos sobre o círculo unitário, dentro da tolerância numérica."}
+            <p className={p.estabilidade === 'estavel' ? 'badge-ok' : 'badge-warn'}>
+              {p.estabilidade === 'estavel'
+                ? 'A função discretizada tem todos os polos dentro do círculo unitário.'
+                : p.estabilidade === 'instavel'
+                  ? 'A função discretizada tem polos fora do círculo unitário.'
+                  : 'A função discretizada tem polos sobre o círculo unitário, dentro da tolerância numérica.'}
             </p>
-            <p className="ajuda">
-              Esta análise é da função selecionada; não é uma simulação da malha
-              digital fechada.
-            </p>
-            <div
-              className={`memoria-completa${completa ? "" : " memoria-recolhida"}`}
-            >
+            <p className="ajuda">Esta análise é da função selecionada; não é uma simulação da malha digital fechada.</p>
+            <div className={`memoria-completa${completa ? '' : ' memoria-recolhida'}`}>
               <p>Polos discretos</p>
               {p.polos.map((polo, i) => (
-                <Formula
-                  key={i}
-                  latex={`z_{${i + 1}}=${complexoParaLatex(polo, 7)}`}
-                />
+                <Formula key={i} latex={`z_{${i + 1}}=${complexoParaLatex(polo, 7)}`} />
               ))}
               <p className="mono">
-                Numerador: {d.num.map(n).join("; ")}
+                Numerador: {d.num.map(n).join('; ')}
                 <br />
-                Denominador: {d.den.map(n).join("; ")}
+                Denominador: {d.den.map(n).join('; ')}
               </p>
             </div>
           </>
@@ -169,3 +139,4 @@ export default function DiscretizacaoControlador({
     </>
   );
 }
+

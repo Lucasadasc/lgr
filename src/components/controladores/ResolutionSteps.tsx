@@ -14,8 +14,13 @@ export function ResolutionSteps({ titles, children }: { titles: string[]; childr
   return (
     <StepContext.Provider value={{ current, all }}>
       <div className="no-print">
-        <StepNavigator steps={steps} currentStepIndex={current} onSelectStep={setCurrent}
-          viewAllMode={all} onToggleViewAll={() => setAll(value => !value)} />
+        <StepNavigator
+          steps={steps}
+          currentStepIndex={current}
+          onSelectStep={setCurrent}
+          viewAllMode={all}
+          onToggleViewAll={() => setAll(value => !value)}
+        />
       </div>
       {children}
     </StepContext.Provider>
@@ -27,10 +32,16 @@ export function ResolutionStep({ index, title, children }: { index: number; titl
   if (!all && current !== index) return null;
   return (
     <section className="glass-card step-card resolution-step" aria-label={`Passo ${index + 1}: ${title}`}>
-      <div className="step-card-header"><div className="step-title-group">
-        <h2><span className="step-label">Passo {index + 1}</span><span>{title}</span></h2>
-      </div></div>
+      <div className="step-card-header">
+        <div className="step-title-group">
+          <h2>
+            <span className="step-label">Passo {index + 1}</span>
+            <span>{title}</span>
+          </h2>
+        </div>
+      </div>
       {children}
     </section>
   );
 }
+

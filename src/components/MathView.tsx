@@ -26,3 +26,4 @@ export const MathView: React.FC<MathViewProps> = ({ math, block = false, classNa
     />
   );
 };
+

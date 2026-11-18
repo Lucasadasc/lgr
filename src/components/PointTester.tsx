@@ -10,11 +10,7 @@ interface PointTesterProps {
   onSetTestPoint: (pt: ComplexNum | null) => void;
 }
 
-export const PointTester: React.FC<PointTesterProps> = ({
-  solution,
-  activeTestPoint,
-  onSetTestPoint,
-}) => {
+export const PointTester: React.FC<PointTesterProps> = ({ solution, activeTestPoint, onSetTestPoint }) => {
   const [inputRe, setInputRe] = useState<string>('-1.0066');
   const [inputIm, setInputIm] = useState<string>('3.9950');
 
@@ -37,7 +33,7 @@ export const PointTester: React.FC<PointTesterProps> = ({
     // Vectors from poles to test point: (s_1 - p_i)
     // Note: In standard form 1 + K * N/D = 0, angle is sum(zeros) - sum(poles) = 180 + 360k
     // or sum(poles) - sum(zeros) = 180 + 360k
-    solution.poles.forEach((p) => {
+    solution.poles.forEach(p => {
       const poleC = new Complex(p.re, p.im);
       const diff = testPoint.sub(poleC);
       const ang = diff.argDeg();
@@ -53,7 +49,7 @@ export const PointTester: React.FC<PointTesterProps> = ({
       }
     });
 
-    solution.zeros.forEach((z) => {
+    solution.zeros.forEach(z => {
       const zeroC = new Complex(z.re, z.im);
       const diff = testPoint.sub(zeroC);
       const ang = diff.argDeg();
@@ -90,8 +86,19 @@ export const PointTester: React.FC<PointTesterProps> = ({
   };
 
   return (
-    <div className="glass-card" style={{ padding: 'var(--space-panel)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+    <div
+      className="glass-card"
+      style={{ padding: 'var(--space-panel)', display: 'flex', flexDirection: 'column', gap: '1rem' }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Target size={18} color="var(--color-purple)" />
           <strong style={{ fontSize: '0.95rem' }}>Localizador e Testador de Raízes no LGR (Seção 2.4)</strong>
@@ -109,7 +116,7 @@ export const PointTester: React.FC<PointTesterProps> = ({
             step="0.0001"
             className="form-input"
             value={inputRe}
-            onChange={(e) => setInputRe(e.target.value)}
+            onChange={e => setInputRe(e.target.value)}
             placeholder="-1.0066"
           />
         </div>
@@ -120,7 +127,7 @@ export const PointTester: React.FC<PointTesterProps> = ({
             step="0.0001"
             className="form-input"
             value={inputIm}
-            onChange={(e) => setInputIm(e.target.value)}
+            onChange={e => setInputIm(e.target.value)}
             placeholder="3.9950"
           />
         </div>
@@ -166,9 +173,15 @@ export const PointTester: React.FC<PointTesterProps> = ({
             </div>
 
             <div style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-              <div>• Soma dos ângulos dos pólos (∑ θᵢ): <strong>{angleSumPoles.toFixed(2)}°</strong></div>
-              <div>• Soma dos ângulos dos zeros (∑ ϕⱼ): <strong>{angleSumZeros.toFixed(2)}°</strong></div>
-              <div>• Ângulo resultante: <strong>{normalizedPhase.toFixed(2)}°</strong> (Esperado: 180° ± 360°k)</div>
+              <div>
+                • Soma dos ângulos dos pólos (∑ θᵢ): <strong>{angleSumPoles.toFixed(2)}°</strong>
+              </div>
+              <div>
+                • Soma dos ângulos dos zeros (∑ ϕⱼ): <strong>{angleSumZeros.toFixed(2)}°</strong>
+              </div>
+              <div>
+                • Ângulo resultante: <strong>{normalizedPhase.toFixed(2)}°</strong> (Esperado: 180° ± 360°k)
+              </div>
             </div>
           </div>
 
@@ -178,8 +191,12 @@ export const PointTester: React.FC<PointTesterProps> = ({
               Determinação do Ganho K pelo Critério do Módulo:
             </span>
             <div style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-              <div>• Produtório das distâncias aos pólos: <strong>{productDistPoles.toFixed(4)}</strong></div>
-              <div>• Produtório das distâncias aos zeros: <strong>{productDistZeros.toFixed(4)}</strong></div>
+              <div>
+                • Produtório das distâncias aos pólos: <strong>{productDistPoles.toFixed(4)}</strong>
+              </div>
+              <div>
+                • Produtório das distâncias aos zeros: <strong>{productDistZeros.toFixed(4)}</strong>
+              </div>
               <div style={{ marginTop: '0.25rem', fontSize: '0.95rem', fontWeight: 700, color: '#10b981' }}>
                 <MathView math={`K_1 = \\frac{\\prod |s_1 - p_i|}{\\prod |s_1 - z_j|} = ${gainK.toFixed(4)}`} />
               </div>
@@ -240,7 +257,9 @@ export const PointTester: React.FC<PointTesterProps> = ({
               </table>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+            <div
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}
+            >
               <div style={{ padding: '0.7rem', background: 'var(--bg-card)', borderRadius: 'var(--radius-sm)' }}>
                 <strong style={{ fontSize: '0.8rem' }}>Critério do ângulo</strong>
                 <MathView
@@ -248,7 +267,8 @@ export const PointTester: React.FC<PointTesterProps> = ({
                   math={`\\angle G(s_1)H(s_1) = \\sum \\phi_j - \\sum \\theta_i = ${angleSumZeros.toFixed(2)}^\\circ - ${angleSumPoles.toFixed(2)}^\\circ = ${netPhase.toFixed(2)}^\\circ`}
                 />
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  Normalizado para {normalizedPhase.toFixed(2)}°; o ponto pertence quando esse valor é 180° (módulo 360°).
+                  Normalizado para {normalizedPhase.toFixed(2)}°; o ponto pertence quando esse valor é 180° (módulo
+                  360°).
                 </span>
               </div>
               <div style={{ padding: '0.7rem', background: 'var(--bg-card)', borderRadius: 'var(--radius-sm)' }}>
@@ -268,3 +288,4 @@ export const PointTester: React.FC<PointTesterProps> = ({
     </div>
   );
 };
+

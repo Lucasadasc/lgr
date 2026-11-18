@@ -11,10 +11,7 @@ interface ControllerStudioProps {
 
 type ControllerType = 'P' | 'PI' | 'PD' | 'PID' | 'Lead' | 'Lag';
 
-export const ControllerStudio: React.FC<ControllerStudioProps> = ({
-  currentInput,
-  onApplyController,
-}) => {
+export const ControllerStudio: React.FC<ControllerStudioProps> = ({ currentInput, onApplyController }) => {
   const [type, setType] = useState<ControllerType>('PI');
   const [kp, setKp] = useState<number>(2);
   const [ki, setKi] = useState<number>(1);
@@ -35,7 +32,8 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
       cNum = `${kp}`;
       cDen = '1';
       cLatex = `C(s) = ${kp}`;
-      description = 'Apenas amplifica o ganho do sistema. Melhora o erro em regime mas pode reduzir a margem de estabilidade.';
+      description =
+        'Apenas amplifica o ganho do sistema. Melhora o erro em regime mas pode reduzir a margem de estabilidade.';
       break;
     case 'PI':
       cNum = `${kp}, ${ki}`;
@@ -53,7 +51,8 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
       cNum = `${kd}, ${kp}, ${ki}`;
       cDen = '1, 0';
       cLatex = `C(s) = \\frac{${kd}s^2 + ${kp}s + ${ki}}{s}`;
-      description = 'Adiciona 1 pólo na origem e 2 zeros, combinando eliminação do erro em regime com melhoria da resposta transitória.';
+      description =
+        'Adiciona 1 pólo na origem e 2 zeros, combinando eliminação do erro em regime com melhoria da resposta transitória.';
       break;
     case 'Lead':
       cNum = `1, ${zLead}`;
@@ -65,20 +64,32 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
       cNum = `1, ${zLag}`;
       cDen = `1, ${pLag}`;
       cLatex = `C_c(s) = \\frac{s + ${zLag}}{s + ${pLag}} \\quad (z > p)`;
-      description = 'Compensador por Atraso de Fase (Lag): Aumenta o ganho em baixas frequências para reduzir erro em regime permanente.';
+      description =
+        'Compensador por Atraso de Fase (Lag): Aumenta o ganho em baixas frequências para reduzir erro em regime permanente.';
       break;
   }
 
   const handleApply = () => {
     onApplyController(
       parsePolynomialInput(currentInput.gNum).mul(parsePolynomialInput(cNum)).coeffs.join(', '),
-      parsePolynomialInput(currentInput.gDen).mul(parsePolynomialInput(cDen)).coeffs.join(', ')
+      parsePolynomialInput(currentInput.gDen).mul(parsePolynomialInput(cDen)).coeffs.join(', '),
     );
   };
 
   return (
-    <div className="glass-card" style={{ padding: 'var(--space-panel)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+    <div
+      className="glass-card"
+      style={{ padding: 'var(--space-panel)', display: 'flex', flexDirection: 'column', gap: '1rem' }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Cpu size={18} color="var(--color-emerald)" />
           <strong style={{ fontSize: '0.95rem' }}>Estúdio de Controladores e Compensadores (Capítulo 3)</strong>
@@ -90,12 +101,8 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
 
       {/* Controller Type Selector */}
       <div className="tabs-container">
-        {(['P', 'PI', 'PD', 'PID', 'Lead', 'Lag'] as ControllerType[]).map((t) => (
-          <button
-            key={t}
-            className={`tab-btn ${type === t ? 'active' : ''}`}
-            onClick={() => setType(t)}
-          >
+        {(['P', 'PI', 'PD', 'PID', 'Lead', 'Lag'] as ControllerType[]).map(t => (
+          <button key={t} className={`tab-btn ${type === t ? 'active' : ''}`} onClick={() => setType(t)}>
             Controlador {t}
           </button>
         ))}
@@ -111,7 +118,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
               step="0.1"
               className="form-input"
               value={kp}
-              onChange={(e) => setKp(parseFloat(e.target.value) || 0)}
+              onChange={e => setKp(parseFloat(e.target.value) || 0)}
             />
           </div>
         )}
@@ -124,7 +131,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
               step="0.1"
               className="form-input"
               value={ki}
-              onChange={(e) => setKi(parseFloat(e.target.value) || 0)}
+              onChange={e => setKi(parseFloat(e.target.value) || 0)}
             />
           </div>
         )}
@@ -137,7 +144,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
               step="0.1"
               className="form-input"
               value={kd}
-              onChange={(e) => setKd(parseFloat(e.target.value) || 0)}
+              onChange={e => setKd(parseFloat(e.target.value) || 0)}
             />
           </div>
         )}
@@ -151,7 +158,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
                 step="0.1"
                 className="form-input"
                 value={zLead}
-                onChange={(e) => setZLead(parseFloat(e.target.value) || 0)}
+                onChange={e => setZLead(parseFloat(e.target.value) || 0)}
               />
             </div>
             <div className="form-group">
@@ -161,7 +168,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
                 step="0.5"
                 className="form-input"
                 value={pLead}
-                onChange={(e) => setPLead(parseFloat(e.target.value) || 0)}
+                onChange={e => setPLead(parseFloat(e.target.value) || 0)}
               />
             </div>
           </>
@@ -176,7 +183,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
                 step="0.01"
                 className="form-input"
                 value={zLag}
-                onChange={(e) => setZLag(parseFloat(e.target.value) || 0)}
+                onChange={e => setZLag(parseFloat(e.target.value) || 0)}
               />
             </div>
             <div className="form-group">
@@ -186,7 +193,7 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
                 step="0.005"
                 className="form-input"
                 value={pLag}
-                onChange={(e) => setPLag(parseFloat(e.target.value) || 0)}
+                onChange={e => setPLag(parseFloat(e.target.value) || 0)}
               />
             </div>
           </>
@@ -214,7 +221,15 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{description}</p>
         </div>
 
-        <button className="btn btn-primary" onClick={handleApply} disabled={(type === 'Lead' && !(pLead > zLead && zLead > 0)) || (type === 'Lag' && !(zLag > pLag && pLag > 0)) || ![kp, ki, kd].every(Number.isFinite)}>
+        <button
+          className="btn btn-primary"
+          onClick={handleApply}
+          disabled={
+            (type === 'Lead' && !(pLead > zLead && zLead > 0)) ||
+            (type === 'Lag' && !(zLag > pLag && pLag > 0)) ||
+            ![kp, ki, kd].every(Number.isFinite)
+          }
+        >
           <Check size={16} />
           Acoplar Controlador à Planta G(s)
         </button>
@@ -222,3 +237,4 @@ export const ControllerStudio: React.FC<ControllerStudioProps> = ({
     </div>
   );
 };
+

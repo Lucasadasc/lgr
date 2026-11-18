@@ -4,3 +4,7 @@
 @media screen{.u3-step[data-inactive="true"]{display:none}}
 @media(max-width:520px){.u3 .stepper-header>div{width:100%}.u3 .stepper-header button{width:auto;flex:1}.u3 .stepper-header>.btn{width:100%}.u3 .u3-step{padding:16px 0}.u3-formula{font-size:.9rem}}
 @media print{.u3-step[data-inactive="true"]{display:block!important}.u3 .u3-step{break-inside:auto}.u3-formula{overflow:visible;break-inside:avoid}.u3 .u3-step-count,.u3-step h2{break-after:avoid}}
+.u3-list-tabs{display:flex;flex-wrap:wrap;gap:12px;padding:20px clamp(12px,3vw,32px);border-bottom:1px solid var(--border-color)}
+.u3-listas input{box-sizing:border-box;min-height:44px;width:100%;padding:12px;border:1px solid var(--border-color,#888);border-radius:8px;color:var(--text-primary);background:var(--bg-input,var(--bg-secondary));font:inherit}
+.u3-actions{display:flex;flex-wrap:wrap;gap:12px}.u3-sources{font-size:.9rem;color:var(--text-secondary)}.u3-sources a{color:var(--color-blue);text-underline-offset:3px}.u3-chart{margin:24px 0;min-width:0}.u3-report,.u3-print-chart{display:none}
+@media print{.u3-has-report>.u3-workspace{display:none!important}.u3-report{display:block}.u3-report-question+ .u3-report-question{break-before:page}.u3-report-question{color:#111;background:#fff}.u3-print-chart{display:block;margin:16px 0;break-inside:avoid}.u3-print-chart svg{width:100%;height:auto}.u3-print-chart p{font-size:11px}.u3 section{overflow:visible}.u3 h1,.u3 h2{break-after:avoid}.u3{padding:0;background:#fff;color:#111}.u3-sources{color:#333}.u3-chart{break-inside:avoid}}

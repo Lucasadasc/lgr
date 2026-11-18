@@ -22,7 +22,15 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
   return (
     <div className="stepper-wrapper">
       {/* Progress Line */}
-      <div style={{ width: '100%', height: '4px', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
+      <div
+        style={{
+          width: '100%',
+          height: '4px',
+          background: 'var(--bg-tertiary)',
+          borderRadius: 'var(--radius-full)',
+          overflow: 'hidden',
+        }}
+      >
         <div
           style={{
             width: `${viewAllMode ? 100 : progressPercent}%`,
@@ -98,3 +106,4 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
     </div>
   );
 };
+

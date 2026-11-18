@@ -1,24 +1,20 @@
-import type {
-  ConfiguracaoDiscreta,
-  MetodoDiscreto,
-} from "../../lib/controladores/discretizacao";
+import type { ConfiguracaoDiscreta, MetodoDiscreto } from '../../lib/controladores/discretizacao';
 
 export interface DadosDiscretizacao {
   incluir: boolean;
-  alvo: ConfiguracaoDiscreta["alvo"];
+  alvo: ConfiguracaoDiscreta['alvo'];
   metodo: MetodoDiscreto;
   periodo: string;
 }
 export const DISCRETIZACAO_INICIAL: DadosDiscretizacao = {
   incluir: false,
-  alvo: "Gc",
-  metodo: "tustin",
-  periodo: "1",
+  alvo: 'Gc',
+  metodo: 'tustin',
+  periodo: '1',
 };
-export const configuracaoDiscreta = (
-  d: DadosDiscretizacao,
-): ConfiguracaoDiscreta => ({
+export const configuracaoDiscreta = (d: DadosDiscretizacao): ConfiguracaoDiscreta => ({
   alvo: d.alvo,
   metodo: d.metodo,
   periodo: Number(d.periodo),
 });
+

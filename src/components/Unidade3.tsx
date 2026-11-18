@@ -4,17 +4,9 @@ import { StepNavigator } from './StepNavigator';
 import { polinomioLatex } from '../lib/controladores/formatacao';
 import { raizesVerificadas } from '../lib/controladores';
 import './unidade3.css';
-type M = number[][];
-const mul=(a:M,b:M):M=>a.map(r=>b[0].map((_,j)=>r.reduce((v,x,k)=>v+x*b[k][j],0)));
-const eye=(n:number):M=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(i===j)));
-const add=(a:M,b:M,k=1):M=>a.map((r,i)=>r.map((x,j)=>x+k*b[i][j]));
-const tr=(a:M):M=>a[0].map((_,i)=>a.map(r=>r[i]));
-function reduce(a:M){const b=a.map(r=>[...r]);let rank=0;for(let j=0;j<b[0].length&&rank<b.length;j++){let p=rank;for(let i=rank;i<b.length;i++)if(Math.abs(b[i][j])>Math.abs(b[p][j]))p=i;if(Math.abs(b[p][j])<1e-10)continue;[b[p],b[rank]]=[b[rank],b[p]];const d=b[rank][j];b[rank]=b[rank].map(x=>x/d);for(let i=0;i<b.length;i++)if(i!==rank){const k=b[i][j];b[i]=b[i].map((x,c)=>x-k*b[rank][c]);}rank++;}return {b,rank};}
-function inv(a:M){const n=a.length;if(reduce(a).rank<n)throw Error('Matriz singular: projeto indisponível.');return reduce(a.map((r,i)=>[...r,...eye(n)[i]])).b.map(r=>r.slice(n));}
-export function poly(a:M){const n=a.length;let b=eye(n);const c=[1];for(let k=1;k<=n;k++){b=mul(a,b);const v=-b.reduce((s,r,i)=>s+r[i],0)/k;c.push(v);b=add(b,eye(n),v);}return c;}
-const ctrl=(a:M,b:M)=>{const cols=[b];for(let i=1;i<a.length;i++)cols.push(mul(a,cols[i-1]));return a.map((_,i)=>cols.flatMap(c=>c[i]));};
-export function gain(a:M,b:M,ps:number[]){let q=eye(a.length);for(const c of ps.slice(1))q=add(mul(q,a),eye(a.length),c);return mul(mul([eye(a.length)[a.length-1]],inv(ctrl(a,b))),q);}
-const matrix=(m:M)=>'\\begin{bmatrix}'+m.map(r=>r.map(x=>Math.abs(x)<1e-9?'0':Number(x.toPrecision(7))).join('&')).join('\\\\')+'\\end{bmatrix}';
+import { mul, eye, add, tr, inv, ctrl, matrix, poly, gain, type M } from '../lib/estados';
+export { poly, gain } from '../lib/estados';
+import ListasUnidade3 from './ListasUnidade3';
 export const models = [
   { name: 'Questão 1 · Sistema 1', a: '-4 3 0\n-1 -4 -1\n0 0 -2', b: '0\n0\n3', c: '1 0 0', projeto: false, p: '', o: '', descricao: 'Encontre o polinômio característico e analise estabilidade, controlabilidade e observabilidade.' },
   { name: 'Questão 1 · Sistema 2', a: '-5 1 0\n2 7 -1\n0 -3 6', b: '0\n0\n1', c: '1 -2 3', projeto: false, p: '', o: '', descricao: 'Encontre o polinômio característico e analise estabilidade, controlabilidade e observabilidade.' },
@@ -123,7 +115,7 @@ export function gerarPassos(a: string, b: string, c: string, incluir: boolean, p
       // Valida o grau e os coeficientes antes de construir a memória.
       const rawGain = observer ? projetar(tr(aa), tr(cc), text) : projetar(aa, bb, text);
       const ps = parse(text).flat(), symbol = observer ? 'o' : 'c';
-      push(`Definir o polinômio desejado · ${name}`, <><p>Os coeficientes informados definem um polinômio mônico de grau {n}. Quando partimos dos polos desejados, multiplicamos os fatores (s − pᵢ). Polos complexos conjugados produzem fatores quadráticos reais.</p>{formula(`q_${symbol}(s)=\\prod_{i=1}^{${n}}(s-p_i)=${polynomial(ps)}`)}<p>{observer ? 'O erro de estimação deve evoluir segundo A − LC.' : 'Adotamos u = Kx, como na lista. Portanto, a matriz de malha fechada é A + BK, e o ganho de Ackermann convencional precisa ter o sinal invertido.'}</p></>);
+      push(`Definir o polinômio desejado · ${name}`, <><p>Os coeficientes informados definem um polinômio mônico de grau {n}. Quando partimos dos polos desejados, multiplicamos os fatores (s − pᵢ). Polos complexos conjugados produzem fatores quadráticos reais.</p>{formula(`q_${symbol}(s)=\\prod_{i=1}^{${n}}(s-p_i)=${polynomial(ps)}`)}<p>{observer ? 'O erro de estimação deve evoluir segundo A − LC.' : 'Adotamos u = Kx, como no enunciado. Portanto, a matriz de malha fechada é A + BK, e o ganho de Ackermann convencional precisa ter o sinal invertido.'}</p></>);
       let q = eye(n);
       const terms: React.ReactNode[] = [];
       for (let k = 1; k < ps.length; k++) {
@@ -165,7 +157,7 @@ export function PassosUnidade3({ steps, current, all }: { steps: PassoUnidade3[]
   return <div className="u3-steps">{steps.map((step, i) => <section key={i} className="u3-step" data-inactive={!all && i !== current ? 'true' : undefined} aria-label={`Passo ${i + 1}: ${step.title}`}><p className="u3-step-count">Passo {i + 1} de {steps.length}</p><h2>{step.title}</h2>{step.content}</section>)}</div>;
 }
 
-export default function Unidade3() {
+function Lista1Unidade3() {
   const [selected, setSelected] = useState(0);
   const [a, A] = useState(models[0].a), [b, B] = useState(models[0].b), [c, C] = useState(models[0].c);
   const [p, P] = useState(''), [o, O] = useState('');
@@ -187,7 +179,7 @@ export default function Unidade3() {
     } catch (e) { E((e as Error).message); R(null); }
   }
   const field = (label: string, value: string, setter: (s: string) => void) => <label key={label}>{label}<textarea value={value} onChange={e => { setter(e.target.value); invalidate(); }} /></label>;
-  return <article className="u3"><h1>Espaço de estados</h1><p>Analise estabilidade, controlabilidade e observabilidade. Projete realimentação de estados e observadores por Ackermann.</p>
+  return <article className="u3"><h1>Espaço de estados (Lista 1)</h1><p>Analise estabilidade, controlabilidade e observabilidade. Projete realimentação de estados e observadores por Ackermann.</p>
     <label className="no-print">Exercício<select value={selected} onChange={e => selecionar(Number(e.target.value))}>{models.map((m, i) => <option value={i} key={m.name}>{m.name}</option>)}</select></label>
     <p>{models[selected].descricao}</p>
     <div className="u3-inputs no-print">{field('Matriz A', a, A)}{field('Vetor B', b, B)}{field('Vetor C', c, C)}</div>
@@ -202,4 +194,15 @@ export default function Unidade3() {
       <PassosUnidade3 steps={result} current={current} all={all} />
     </div>}
   </article>;
+}
+
+export default function Unidade3() {
+  const [conteudo, setConteudo] = useState(1);
+  const topicos = ['Análise e projeto (Lista 1)', 'Seguidores de referência (Lista 2)', 'Sistemas discretos (Lista 3)'];
+  return <>
+    <nav className="tabs-container u3-topic-tabs no-print" aria-label="Conteúdos da unidade 3">
+      {topicos.map((titulo, i) => <button key={titulo} className={`tab-btn ${conteudo === i + 1 ? 'active' : ''}`} aria-pressed={conteudo === i + 1} onClick={() => setConteudo(i + 1)}>{titulo}</button>)}
+    </nav>
+    {conteudo === 1 ? <Lista1Unidade3 /> : <ListasUnidade3 key={conteudo} lista={conteudo as 2 | 3} />}
+  </>;
 }

@@ -13,12 +13,7 @@ interface InputSectionProps {
   openPresetModal: () => void;
 }
 
-export const InputSection: React.FC<InputSectionProps> = ({
-  inputData,
-  onChangeInput,
-  onSolve,
-  openPresetModal,
-}) => {
+export const InputSection: React.FC<InputSectionProps> = ({ inputData, onChangeInput, onSolve, openPresetModal }) => {
   const [mode, setMode] = useState<InputMode>('poly');
 
   // Compute live preview polynomials
@@ -60,25 +55,25 @@ export const InputSection: React.FC<InputSectionProps> = ({
   return (
     <div className="glass-card input-section">
       {/* Top Bar: Modes & Quick Actions */}
-      <div className="input-top-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+      <div
+        className="input-top-bar"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+        }}
+      >
         <div className="input-mode-tabs" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div className="tabs-container">
-            <button
-              className={`tab-btn ${mode === 'poly' ? 'active' : ''}`}
-              onClick={() => setMode('poly')}
-            >
+            <button className={`tab-btn ${mode === 'poly' ? 'active' : ''}`} onClick={() => setMode('poly')}>
               Coeficientes Polinomiais
             </button>
-            <button
-              className={`tab-btn ${mode === 'factored' ? 'active' : ''}`}
-              onClick={() => setMode('factored')}
-            >
+            <button className={`tab-btn ${mode === 'factored' ? 'active' : ''}`} onClick={() => setMode('factored')}>
               Raízes (Zeros & Pólos)
             </button>
-            <button
-              className={`tab-btn ${mode === 'expr' ? 'active' : ''}`}
-              onClick={() => setMode('expr')}
-            >
+            <button className={`tab-btn ${mode === 'expr' ? 'active' : ''}`} onClick={() => setMode('expr')}>
               Expressão Simbólica
             </button>
           </div>
@@ -100,7 +95,10 @@ export const InputSection: React.FC<InputSectionProps> = ({
       {mode === 'poly' && (
         <div className="input-grid">
           {/* Planta G(s) */}
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <strong style={{ color: 'var(--text-accent)', fontSize: '0.9rem' }}>Planta G(s)</strong>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Ex: "1, 2" ou "s + 2"</span>
@@ -112,7 +110,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: 1, 2"
                 value={inputData.gNum}
-                onChange={(e) => onChangeInput({ ...inputData, gNum: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, gNum: e.target.value })}
               />
             </div>
             <div className="form-group">
@@ -122,13 +120,16 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: 1, 4, 0 (para s^2 + 4s)"
                 value={inputData.gDen}
-                onChange={(e) => onChangeInput({ ...inputData, gDen: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, gDen: e.target.value })}
               />
             </div>
           </div>
 
           {/* Realimentação H(s) */}
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <strong style={{ color: 'var(--color-emerald)', fontSize: '0.9rem' }}>Sensor / Realimentação H(s)</strong>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>H(s) = 1 para malha unitária</span>
@@ -140,7 +141,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: 1"
                 value={inputData.hNum}
-                onChange={(e) => onChangeInput({ ...inputData, hNum: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, hNum: e.target.value })}
               />
             </div>
             <div className="form-group">
@@ -150,7 +151,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: 1"
                 value={inputData.hDen}
-                onChange={(e) => onChangeInput({ ...inputData, hDen: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, hDen: e.target.value })}
               />
             </div>
           </div>
@@ -159,7 +160,10 @@ export const InputSection: React.FC<InputSectionProps> = ({
 
       {mode === 'factored' && (
         <div className="input-grid">
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <strong style={{ color: 'var(--text-accent)', fontSize: '0.9rem' }}>Pólos e Zeros de G(s)</strong>
             <div className="form-group">
               <label className="form-label">Zeros de G(s) (separados por vírgula)</label>
@@ -168,7 +172,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: -2"
                 value={inputData.gZeros || ''}
-                onChange={(e) => onChangeInput({ ...inputData, gZeros: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, gZeros: e.target.value })}
               />
             </div>
             <div className="form-group">
@@ -178,12 +182,15 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Ex: 0, -4 ou -4+4j, -4-4j"
                 value={inputData.gPoles || ''}
-                onChange={(e) => onChangeInput({ ...inputData, gPoles: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, gPoles: e.target.value })}
               />
             </div>
           </div>
 
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <strong style={{ color: 'var(--color-emerald)', fontSize: '0.9rem' }}>Pólos e Zeros de H(s)</strong>
             <div className="form-group">
               <label className="form-label">Zeros de H(s)</label>
@@ -192,7 +199,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Deixe vazio para H(s)=1"
                 value={inputData.hZeros || ''}
-                onChange={(e) => onChangeInput({ ...inputData, hZeros: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, hZeros: e.target.value })}
               />
             </div>
             <div className="form-group">
@@ -202,7 +209,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
                 className="form-input"
                 placeholder="Deixe vazio para H(s)=1"
                 value={inputData.hPoles || ''}
-                onChange={(e) => onChangeInput({ ...inputData, hPoles: e.target.value })}
+                onChange={e => onChangeInput({ ...inputData, hPoles: e.target.value })}
               />
             </div>
           </div>
@@ -211,24 +218,30 @@ export const InputSection: React.FC<InputSectionProps> = ({
 
       {mode === 'expr' && (
         <div className="input-grid">
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <strong style={{ color: 'var(--text-accent)', fontSize: '0.9rem' }}>Expressão de G(s)</strong>
             <input
               type="text"
               className="form-input"
               placeholder="Ex: (s+2)/(s*(s+4))"
               value={inputData.exprG || ''}
-              onChange={(e) => onChangeInput({ ...inputData, exprG: e.target.value })}
+              onChange={e => onChangeInput({ ...inputData, exprG: e.target.value })}
             />
           </div>
-          <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div
+            className="glass-card"
+            style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+          >
             <strong style={{ color: 'var(--color-emerald)', fontSize: '0.9rem' }}>Expressão de H(s)</strong>
             <input
               type="text"
               className="form-input"
               placeholder="Ex: 1"
               value={inputData.exprH || ''}
-              onChange={(e) => onChangeInput({ ...inputData, exprH: e.target.value })}
+              onChange={e => onChangeInput({ ...inputData, exprH: e.target.value })}
             />
           </div>
         </div>
@@ -249,3 +262,4 @@ export const InputSection: React.FC<InputSectionProps> = ({
     </div>
   );
 };
+

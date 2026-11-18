@@ -1,6 +1,6 @@
 # LGR · Sistemas de Controle
 
-Aplicação React/TypeScript para as duas unidades da disciplina. Os cálculos são executados no navegador.
+Aplicação React/TypeScript para as três unidades da disciplina. Os cálculos são executados no navegador.
 
 ## Executar
 
@@ -49,3 +49,11 @@ Escolha **Personalizado · coeficientes livres**. Em **Informar Gc(s)**, preench
 Um polo complexo fornece duas equações reais. Sistemas singulares, incompatíveis, não finitos ou com mais de duas incógnitas são rejeitados. Produtos entre parâmetros, potências de parâmetros e divisão por parâmetros não são suportados. No modo de avaliação, o aplicativo informa quando o par desejado não foi atingido.
 
 A memória completa da discretização aparece no último badge ao selecionar **Memória completa**. Os PDFs incluem essa memória automaticamente quando a discretização está marcada, independentemente do detalhamento em tela.
+
+## Terceira unidade
+
+Os conteúdos estão organizados em análise e projeto em espaço de estados, seguidores de referência e sistemas discretos. Os modelos, os polinômios desejados, as condições iniciais e os parâmetros da simulação podem ser editados. Os cálculos seguem o capítulo 7 da apostila: formas canônicas, testes de posto, Ackermann, integração do erro, discretização ZOH e observadores discretos.
+
+Cada resolução inclui a memória de cálculo e gráficos de polos, saída, estados, erro e controle. Os botões de PDF exportam uma questão ou todas as questões do conteúdo, com os dados personalizados; no diálogo do navegador, selecione **Salvar como PDF**.
+
+Os componentes estão em `src/components/unidade3`, separados em formulário, navegação da resolução, memória de cálculo, gráficos e relatório. As rotinas numéricas e os dados ficam em `src/lib/unidade3`. O componente `ListasUnidade3` compõe a tela e o hook `useListaEstados` mantém os rascunhos de cada questão.

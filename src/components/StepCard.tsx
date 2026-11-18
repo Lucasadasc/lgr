@@ -18,9 +18,7 @@ export const StepCard: React.FC<StepCardProps> = ({ step, solution }) => {
       <div className="step-card-header">
         <div className="step-title-group">
           <h2>
-            <span className="step-label">
-              Passo {step.stepNumber}
-            </span>
+            <span className="step-label">Passo {step.stepNumber}</span>
             <span>{step.title}</span>
           </h2>
           <p className="step-subtitle">{step.subtitle}</p>
@@ -74,7 +72,9 @@ export const StepCard: React.FC<StepCardProps> = ({ step, solution }) => {
           {/* Formulas */}
           {step.latexFormulas.length > 0 && (
             <div className="formula-box">
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              <span
+                style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}
+              >
                 Formulações e Equações
               </span>
               {step.latexFormulas.map((f, idx) => (
@@ -86,7 +86,15 @@ export const StepCard: React.FC<StepCardProps> = ({ step, solution }) => {
           )}
 
           {/* Explanation */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.6rem',
+              color: 'var(--text-secondary)',
+              fontSize: '0.875rem',
+            }}
+          >
             <Info size={16} color="var(--text-accent)" style={{ flexShrink: 0, marginTop: '3px' }} />
             <p>{step.explanation}</p>
           </div>
@@ -113,7 +121,14 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div className="glass-card" style={{ padding: '0.85rem' }}>
             <strong style={{ color: '#ef4444', fontSize: '0.825rem' }}>Pólos de Malha Aberta (×):</strong>
-            <ul style={{ paddingLeft: '1.2rem', marginTop: '0.4rem', fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
+            <ul
+              style={{
+                paddingLeft: '1.2rem',
+                marginTop: '0.4rem',
+                fontSize: '0.825rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
               {step.details.polesList?.map((p: string, i: number) => (
                 <li key={i}>{p}</li>
               ))}
@@ -121,7 +136,14 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
           </div>
           <div className="glass-card" style={{ padding: '0.85rem' }}>
             <strong style={{ color: '#06b6d4', fontSize: '0.825rem' }}>Zeros de Malha Aberta (○):</strong>
-            <ul style={{ paddingLeft: '1.2rem', marginTop: '0.4rem', fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
+            <ul
+              style={{
+                paddingLeft: '1.2rem',
+                marginTop: '0.4rem',
+                fontSize: '0.825rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
               {step.details.zerosList?.map((z: string, i: number) => (
                 <li key={i}>{z}</li>
               ))}
@@ -171,7 +193,9 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
                   <tr key={i}>
                     <td>q = {i}</td>
                     <td style={{ fontFamily: 'var(--font-mono)', color: '#eab308', fontWeight: 600 }}>{deg}°</td>
-                    <td style={{ fontFamily: 'var(--font-mono)' }}>{solution.asymptotes.anglesRad[i].toFixed(4)} rad</td>
+                    <td style={{ fontFamily: 'var(--font-mono)' }}>
+                      {solution.asymptotes.anglesRad[i].toFixed(4)} rad
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -262,18 +286,19 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
             <strong style={{ fontSize: '0.85rem', color: 'var(--text-accent)' }}>
               Desenvolvimento do critério de Routh-Hurwitz
             </strong>
-            <MathView block math={`${formatCharacteristicPolynomial(solution.openLoopDen, solution.openLoopNum)} = 0`} />
+            <MathView
+              block
+              math={`${formatCharacteristicPolynomial(solution.openLoopDen, solution.openLoopNum)} = 0`}
+            />
             {solution.openLoopDen.length === 4 && (
-              <MathView
-                block
-                math={getCubicRouthExpression(solution.openLoopDen, solution.openLoopNum)}
-              />
+              <MathView block math={getCubicRouthExpression(solution.openLoopDen, solution.openLoopNum)} />
             )}
 
             {solution.imaginaryCrossings.length > 0 ? (
               <>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  O cruzamento ocorre quando o primeiro elemento da linha de \(s^1\) se anula. Nesse ponto, a linha \(s^2\) forma o polinômio auxiliar.
+                  O cruzamento ocorre quando o primeiro elemento da linha de \(s^1\) se anula. Nesse ponto, a linha
+                  \(s^2\) forma o polinômio auxiliar.
                 </span>
                 {solution.imaginaryCrossings.map((crossing, index) => (
                   <MathView
@@ -287,7 +312,8 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
                   math={`\\text{Faixa estável: } 0 < K < ${solution.imaginaryCrossings[0].kLim.toFixed(4)}`}
                 />
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  O menor ganho crítico é a primeira fronteira de estabilidade; o segundo cruzamento é reportado porque também pertence ao LGR, mas o sistema já deixou a faixa estável.
+                  O menor ganho crítico é a primeira fronteira de estabilidade; o segundo cruzamento é reportado porque
+                  também pertence ao LGR, mas o sistema já deixou a faixa estável.
                 </span>
               </>
             ) : (
@@ -341,8 +367,12 @@ function renderStepDetails(step: LgrStepData, solution: LgrSolution) {
 
 function formatCharacteristicPolynomial(den: number[], num: number[]): string {
   const degree = Math.max(den.length, num.length) - 1;
-  const denPadded = Array(degree + 1 - den.length).fill(0).concat(den);
-  const numPadded = Array(degree + 1 - num.length).fill(0).concat(num);
+  const denPadded = Array(degree + 1 - den.length)
+    .fill(0)
+    .concat(den);
+  const numPadded = Array(degree + 1 - num.length)
+    .fill(0)
+    .concat(num);
   const terms: string[] = [];
 
   for (let index = 0; index <= degree; index++) {
@@ -383,3 +413,4 @@ function getCubicRouthExpression(den: number[], num: number[]): string {
 
   return `\\begin{array}{c|cc} s^3 & ${a3} & ${a1} ${b1 >= 0 ? '+' : '-'} ${Math.abs(b1) === 1 ? 'K' : `${Math.abs(b1)}K`} \\\\ s^2 & ${rowS2} & ${a0} ${b0 >= 0 ? '+' : '-'} ${Math.abs(b0) === 1 ? 'K' : `${Math.abs(b0)}K`} \\\\ s^1 & \\frac{${rowS1Numerator}}{${rowS2}} & 0 \\\\ s^0 & ${a0} ${b0 >= 0 ? '+' : '-'} ${Math.abs(b0) === 1 ? 'K' : `${Math.abs(b0)}K`} & \\end{array}`;
 }
+

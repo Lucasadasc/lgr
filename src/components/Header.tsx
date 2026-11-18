@@ -8,12 +8,7 @@ interface HeaderProps {
   onOpenDoc: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  theme,
-  onToggleTheme,
-  onOpenPresets,
-  onOpenDoc,
-}) => {
+export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme, onOpenPresets, onOpenDoc }) => {
   return (
     <header className="header-wrapper">
       <div className="header-content">
@@ -54,3 +49,4 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+
