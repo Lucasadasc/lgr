@@ -1,9 +1,9 @@
-import './unidade3/espacamento.css';
-import { useListaEstados } from './unidade3/useListaEstados';
-import { CamposEstados } from './unidade3/CamposEstados';
-import { ResolucaoEstados } from './unidade3/ResolucaoEstados';
-import { Relatorio } from './unidade3/RelatorioEstados';
-export default function ListasUnidade3({ lista }: { lista: 2 | 3 }) {
+import './espaco-estados/espacamento.css';
+import { useExerciciosEstados } from './espaco-estados/useExerciciosEstados';
+import { CamposEstados } from './espaco-estados/CamposEstados';
+import { ResolucaoEstados } from './espaco-estados/ResolucaoEstados';
+import { Relatorio } from './espaco-estados/RelatorioEstados';
+export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
   const {
     exercicios,
     selected,
@@ -21,12 +21,12 @@ export default function ListasUnidade3({ lista }: { lista: 2 | 3 }) {
     print,
     setCurrent,
     setAll,
-  } = useListaEstados(lista);
+  } = useExerciciosEstados(lista);
   const { e } = draft;
   return (
     <article className={`u3 u3-listas ${report.length ? 'u3-has-report' : ''}`}>
       <div className="u3-workspace">
-        <h1>{lista === 2 ? 'Seguidores de referência (Lista 2)' : 'Sistemas discretos (Lista 3)'}</h1>
+        <h1>{lista === 2 ? 'Seguidores de referência (Lista 2)' : lista === 4 ? 'Seguidores discretos (Lista 4)' : 'Sistemas discretos (Lista 3)'}</h1>
         <label className="no-print">
           Exercício
           <select value={selected} onChange={ev => select(Number(ev.target.value))}>

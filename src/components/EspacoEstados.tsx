@@ -3,10 +3,10 @@ import { MathView } from './MathView';
 import { StepNavigator } from './StepNavigator';
 import { polinomioLatex } from '../lib/controladores/formatacao';
 import { raizesVerificadas } from '../lib/controladores';
-import './unidade3.css';
+import './espaco-estados.css';
 import { mul, eye, add, tr, inv, ctrl, matrix, poly, gain, type M } from '../lib/estados';
 export { poly, gain } from '../lib/estados';
-import ListasUnidade3 from './ListasUnidade3';
+import ExerciciosEstados from './ExerciciosEstados';
 export const models = [
   { name: 'Questão 1 · Sistema 1', a: '-4 3 0\n-1 -4 -1\n0 0 -2', b: '0\n0\n3', c: '1 0 0', projeto: false, p: '', o: '', descricao: 'Encontre o polinômio característico e analise estabilidade, controlabilidade e observabilidade.' },
   { name: 'Questão 1 · Sistema 2', a: '-5 1 0\n2 7 -1\n0 -3 6', b: '0\n0\n1', c: '1 -2 3', projeto: false, p: '', o: '', descricao: 'Encontre o polinômio característico e analise estabilidade, controlabilidade e observabilidade.' },
@@ -32,7 +32,7 @@ export function projetar(a: M, b: M, coeficientes: string) {
     throw Error('Informe n+1 coeficientes finitos do polinômio desejado, começando por 1.');
   return gain(a, b, ps);
 }
-export interface PassoUnidade3 { title: string; content: React.ReactNode }
+export interface PassoAnaliseEstados { title: string; content: React.ReactNode }
 const formula = (math: string) => <div className="u3-formula" tabIndex={0}><MathView math={math} block /></div>;
 const number = (x: number) => String(Number(x.toPrecision(7)));
 const polynomial = (values: number[]) => polinomioLatex(values);
@@ -60,9 +60,9 @@ function escalonarComMemoria(input: M) {
   return { rank, operations, matrix: a };
 }
 
-export function gerarPassos(a: string, b: string, c: string, incluir: boolean, p: string, o: string, canonical = false): PassoUnidade3[] {
+export function gerarPassos(a: string, b: string, c: string, incluir: boolean, p: string, o: string, canonical = false): PassoAnaliseEstados[] {
   const { aa, bb, cc, n, u, v, pol } = analisar(a, b, c);
-  const steps: PassoUnidade3[] = [];
+  const steps: PassoAnaliseEstados[] = [];
   const push = (title: string, content: React.ReactNode) => steps.push({ title, content });
   if (canonical) push('Construir a forma canônica controlável', <>
     <p>Partimos da função de transferência com denominador mônico. Não cancelamos fatores: a representação mantém os três estados da questão.</p>
@@ -153,16 +153,16 @@ export function gerarPassos(a: string, b: string, c: string, incluir: boolean, p
   return steps;
 }
 
-export function PassosUnidade3({ steps, current, all }: { steps: PassoUnidade3[]; current: number; all: boolean }) {
+export function PassosAnaliseEstados({ steps, current, all }: { steps: PassoAnaliseEstados[]; current: number; all: boolean }) {
   return <div className="u3-steps">{steps.map((step, i) => <section key={i} className="u3-step" data-inactive={!all && i !== current ? 'true' : undefined} aria-label={`Passo ${i + 1}: ${step.title}`}><p className="u3-step-count">Passo {i + 1} de {steps.length}</p><h2>{step.title}</h2>{step.content}</section>)}</div>;
 }
 
-function Lista1Unidade3() {
+function AnaliseProjetoEstados() {
   const [selected, setSelected] = useState(0);
   const [a, A] = useState(models[0].a), [b, B] = useState(models[0].b), [c, C] = useState(models[0].c);
   const [p, P] = useState(''), [o, O] = useState('');
   const [incluir, setIncluir] = useState(false);
-  const [result, R] = useState<PassoUnidade3[] | null>(null), [err, E] = useState('');
+  const [result, R] = useState<PassoAnaliseEstados[] | null>(null), [err, E] = useState('');
   const [current, setCurrent] = useState(0);
   const [all, setAll] = useState(false);
   const invalidate = () => { R(null); E(''); };
@@ -191,18 +191,18 @@ function Lista1Unidade3() {
       <h2>{models[selected].name} · Resolução</h2>
       <div className="no-print"><StepNavigator steps={result.map((step, i) => ({ title: step.title, stepNumber: i + 1, hasChart: false }))} currentStepIndex={current} onSelectStep={setCurrent} viewAllMode={all} onToggleViewAll={() => setAll(value => !value)} /></div>
       <div aria-live="polite" className="u3-sr-only">{all ? `Exibindo todos os ${result.length} passos` : `Passo ${current + 1} de ${result.length}: ${result[current].title}`}</div>
-      <PassosUnidade3 steps={result} current={current} all={all} />
+      <PassosAnaliseEstados steps={result} current={current} all={all} />
     </div>}
   </article>;
 }
 
-export default function Unidade3() {
+export default function EspacoEstados() {
   const [conteudo, setConteudo] = useState(1);
-  const topicos = ['Análise e projeto (Lista 1)', 'Seguidores de referência (Lista 2)', 'Sistemas discretos (Lista 3)'];
+  const topicos = ['Análise e projeto (Lista 1)', 'Seguidores de referência (Lista 2)', 'Sistemas discretos (Lista 3)', 'Seguidores discretos (Lista 4)'];
   return <>
     <nav className="tabs-container u3-topic-tabs no-print" aria-label="Conteúdos da unidade 3">
       {topicos.map((titulo, i) => <button key={titulo} className={`tab-btn ${conteudo === i + 1 ? 'active' : ''}`} aria-pressed={conteudo === i + 1} onClick={() => setConteudo(i + 1)}>{titulo}</button>)}
     </nav>
-    {conteudo === 1 ? <Lista1Unidade3 /> : <ListasUnidade3 key={conteudo} lista={conteudo as 2 | 3} />}
+    {conteudo === 1 ? <AnaliseProjetoEstados /> : <ExerciciosEstados key={conteudo} lista={conteudo as 2 | 3 | 4} />}
   </>;
 }

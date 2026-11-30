@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ListasUnidade3 from '../ListasUnidade3';
+import ExerciciosEstados from '../ExerciciosEstados';
 import { Relatorio } from './RelatorioEstados';
 import { listasEstados, resolverEstado } from '../../lib/listasEstados';
 
 describe('Listas da unidade 3 · conteúdo e relatório', () => {
-  for (const lista of [2, 3] as const) {
+  for (const lista of [2, 3, 4] as const) {
     it(`lista ${lista}: oferece todos os exercícios, campos e opções de PDF`, () => {
-      const html = renderToStaticMarkup(<ListasUnidade3 lista={lista} />);
+      const html = renderToStaticMarkup(<ExerciciosEstados lista={lista} />);
       for (const e of listasEstados[lista]) expect(html).toContain(e.titulo);
       expect(html).toContain('Gerar PDF desta questão');
       expect(html).toContain('Gerar PDF de todas as questões');
@@ -28,7 +28,7 @@ describe('Listas da unidade 3 · conteúdo e relatório', () => {
               lista,
               t: 1,
               horizonte: 30,
-              x0: Array(solucao.n).fill(lista === 2 ? 0 : 1),
+              x0: Array(solucao.n).fill(lista !== 3 ? 0 : 1),
               referencia: 1,
             }}
           />,
@@ -37,7 +37,7 @@ describe('Listas da unidade 3 · conteúdo e relatório', () => {
         expect(html).not.toContain('Referência teórica:');
         expect(html).not.toContain('NaN');
         expect(html).not.toContain('Infinity');
-        expect(html.match(/class="u3-print-chart"/g)).toHaveLength(4);
+        expect(html.match(/class="u3-print-chart"/g)).toHaveLength(lista === 4 && !solucao.feedback ? 1 : 4);
         expect(html).toContain('Controlabilidade e observabilidade');
         if (solucao.feedback) expect(html).toContain('Erro máximo escalonado');
         if (solucao.observer) expect(html).toContain('princípio da separação');

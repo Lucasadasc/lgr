@@ -7,7 +7,7 @@ export interface SerieEstado {
 }
 export function simularEstado(
   s: SolucaoEstado,
-  lista: 2 | 3,
+  lista: 2 | 3 | 4,
   horizonte: number,
   x0: number[],
   referencia: number,
@@ -16,12 +16,12 @@ export function simularEstado(
   if (!Number.isFinite(horizonte) || horizonte <= 0 || horizonte > 500)
     throw Error('Use um horizonte maior que zero e de no máximo 500.');
   if (x0.some(x => !Number.isFinite(x))) throw Error('As condições iniciais devem ser finitas.');
-  if (lista === 3 && !Number.isInteger(horizonte)) throw Error('Use um número inteiro de intervalos de amostragem.');
+  if (lista !== 2 && !Number.isInteger(horizonte)) throw Error('Use um número inteiro de intervalos de amostragem.');
   if (x0.length !== s.n) throw Error(`Informe ${s.n} condições iniciais.`);
   if (!Number.isFinite(referencia)) throw Error('A referência deve ser finita.');
   // Estado combinado [x; erro x−x̂]. O observador inicia em zero.
   const n = s.n,
-    tracking = lista === 2,
+    tracking = lista !== 3,
     size = tracking ? n + 1 : s.observer ? 2 * n : n;
   if (tracking && !s.feedback) return null;
   const a = Array.from({ length: size }, () => Array(size).fill(0)),
@@ -41,9 +41,9 @@ export function simularEstado(
         a[n + i][n + j] = s.observer[i][j];
       }
   }
-  const steps = lista === 3 ? Math.floor(horizonte) : 500,
-    dt = lista === 3 ? 1 : horizonte / steps;
-  const transition = lista === 3 ? { a, b } : zoh(a, b, dt);
+  const steps = lista !== 2 ? Math.floor(horizonte) : 500,
+    dt = lista !== 2 ? 1 : horizonte / steps;
+  const transition = lista !== 2 ? { a, b } : zoh(a, b, dt);
   let x = [...x0, ...(tracking ? [0] : s.observer ? x0 : [])].map(v => [v]);
   const eixo: number[] = [],
     series: SerieEstado[] = [
@@ -65,7 +65,7 @@ export function simularEstado(
       limitada = true;
       break;
     }
-    eixo.push(k * dt * (lista === 3 ? t : 1));
+    eixo.push(k * dt * (lista !== 2 ? t : 1));
     const y = mul(s.c, x.slice(0, n))[0][0];
     const feedbackState = tracking ? x : x.slice(0, n).map((r, i) => [r[0] - (s.observer ? x[n + i][0] : 0)]);
     const values = [

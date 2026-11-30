@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import LgrPlot, { type Trace } from '../Unit2Plot';
+import LgrPlot, { type Trace } from '../GraficoInterativo';
 import { calcularRamosLgr } from '../../lib/lgr';
 import { produtoTf, raizesVerificadas, type ResultadoProjeto } from '../../lib/controladores';
 import type { RespostaDegrau } from '../../lib/controladores/simulacao';

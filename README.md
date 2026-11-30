@@ -56,4 +56,6 @@ Os conteúdos estão organizados em análise e projeto em espaço de estados, se
 
 Cada resolução inclui a memória de cálculo e gráficos de polos, saída, estados, erro e controle. Os botões de PDF exportam uma questão ou todas as questões do conteúdo, com os dados personalizados; no diálogo do navegador, selecione **Salvar como PDF**.
 
-Os componentes estão em `src/components/unidade3`, separados em formulário, navegação da resolução, memória de cálculo, gráficos e relatório. As rotinas numéricas e os dados ficam em `src/lib/unidade3`. O componente `ListasUnidade3` compõe a tela e o hook `useListaEstados` mantém os rascunhos de cada questão.
+Os componentes estão em `src/components/espaco-estados`, separados em formulário, navegação da resolução, memória de cálculo, gráficos e relatório. As rotinas numéricas e os dados ficam em `src/lib/espaco-estados`. O componente `ExerciciosEstados` compõe a tela e o hook `useExerciciosEstados` mantém os rascunhos de cada questão.
+
+A aba **Seguidores discretos (Lista 4)** inclui a forma canônica de (3s − 2)/(s² + s), discretização ZOH, projeto integral discreto, análise de viabilidade e gráficos de polos, referência, saída, erro, estados e controle. Os relatórios podem ser impressos por questão ou em conjunto. A integração discreta usa ηₖ₊₁ = ηₖ + yₖ − rₖ, sem fator T no acumulador; os ganhos seguem essa convenção.
