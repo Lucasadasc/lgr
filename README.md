@@ -1,15 +1,19 @@
 # LGR · Sistemas de Controle
 
-Aplicação React/TypeScript para as três unidades da disciplina. Os cálculos são executados no navegador.
+Aplicação educacional em React e TypeScript para as três unidades de Sistemas de Controle: lugar geométrico das raízes (LGR), projeto e discretização de controladores e espaço de estados. Os cálculos e gráficos são executados no navegador, sem servidor de aplicação.
 
 ## Executar
 
-Requer Node.js 22.12+ (ou 24+) e npm.
+Requer Node.js 22.12+ na linha 22, Node.js 24+ na linha 24 ou Node.js 26+, além de npm.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+Acesse `http://localhost:3000`. Se a porta estiver ocupada, use o endereço informado pelo Vite no terminal.
+
+Para verificar o projeto e gerar a versão de produção:
 
 ```sh
 npm run typecheck
@@ -17,9 +21,15 @@ npm test
 npm run build
 ```
 
+O build é gerado em `dist/`. Para conferir essa versão localmente:
+
+```sh
+npm run preview
+```
+
 ## Primeira unidade
 
-Análise do LGR em dez passos, testador de ponto, exemplos e estúdio de controladores P, PI, PD, PID, avanço e atraso. O acoplamento agora multiplica os coeficientes polinomiais, sem criar expressões ambíguas para o parser.
+Análise do LGR em dez passos, testador de ponto, exemplos e estúdio de controladores P, PI, PD, PID, avanço e atraso. O acoplamento do controlador à planta multiplica os coeficientes polinomiais. A análise considera a planta G(s) e a realimentação H(s), com gráficos interativos e temas claro e escuro.
 
 ## Segunda unidade
 
@@ -36,11 +46,9 @@ Os dados de cada unidade permanecem ao alternar a navegação durante a sessão.
 
 Os gráficos da segunda unidade são carregados sob demanda e acompanham o tema claro/escuro.
 
-## Referência e verificação
+## Verificação
 
-Conteúdo e módulos da segunda unidade adaptados de [EugenioVLopes/lgr-projeto-controle](https://github.com/EugenioVLopes/lgr-projeto-controle), commit `833155b873686dc3306cedeb21d264c73c4b6935`. A licença MIT original está em [docs/LICENSE-referencia](docs/LICENSE-referencia).
-
-Os 70 testes cobrem ganhos, polos, resíduos, realimentação não unitária, soluções analíticas e referências SciPy, discretização, entradas inválidas e relatórios. Consulte [o conteúdo da segunda unidade](docs/segunda-unidade.md) e [a verificação da lista 2](docs/verificacao-lista2.md).
+A suíte de testes cobre projeto de controladores, realimentação não unitária, soluções analíticas e referências SciPy, discretização, entradas inválidas, espaço de estados, seguidores contínuos e discretos e relatórios de impressão. Execute-a com `npm test`.
 
 ## Controlador personalizado
 
@@ -52,10 +60,41 @@ A memória completa da discretização aparece no último badge ao selecionar **
 
 ## Terceira unidade
 
-Os conteúdos estão organizados em análise e projeto em espaço de estados, seguidores de referência e sistemas discretos. Os modelos, os polinômios desejados, as condições iniciais e os parâmetros da simulação podem ser editados. Os cálculos seguem o capítulo 7 da apostila: formas canônicas, testes de posto, Ackermann, integração do erro, discretização ZOH e observadores discretos.
+Os conteúdos estão organizados em quatro abas:
 
-Cada resolução inclui a memória de cálculo e gráficos de polos, saída, estados, erro e controle. Os botões de PDF exportam uma questão ou todas as questões do conteúdo, com os dados personalizados; no diálogo do navegador, selecione **Salvar como PDF**.
+- **Análise e projeto (Lista 1):** polinômio característico, estabilidade, controlabilidade, observabilidade, realimentação de estados e observadores por Ackermann.
+- **Seguidores de referência (Lista 2):** quatro questões com formas canônicas e projeto de seguidores de degrau com ação integral.
+- **Sistemas discretos (Lista 3):** três questões com análise, realimentação, observadores e discretização de modelos contínuos.
+- **Seguidores discretos (Lista 4):** duas questões com discretização e projeto integral discreto, incluindo verificação de viabilidade. Os modelos, os polinômios desejados, as condições iniciais e os parâmetros da simulação podem ser editados. Os cálculos seguem o capítulo 7 da apostila: formas canônicas, testes de posto, Ackermann, integração do erro, discretização ZOH e observadores discretos.
+
+As resoluções apresentam memória de cálculo com navegação por passos. Nas listas 2 a 4, os gráficos mostram polos e sinais da simulação conforme o exercício, e os botões de PDF exportam uma questão ou todas as questões da lista com os dados personalizados. Na lista 1, use **Imprimir resolução**; no diálogo do navegador, selecione **Salvar como PDF**.
 
 Os componentes estão em `src/components/espaco-estados`, separados em formulário, navegação da resolução, memória de cálculo, gráficos e relatório. As rotinas numéricas e os dados ficam em `src/lib/espaco-estados`. O componente `ExerciciosEstados` compõe a tela e o hook `useExerciciosEstados` mantém os rascunhos de cada questão.
 
 A aba **Seguidores discretos (Lista 4)** inclui a forma canônica de (3s − 2)/(s² + s), discretização ZOH, projeto integral discreto, análise de viabilidade e gráficos de polos, referência, saída, erro, estados e controle. Os relatórios podem ser impressos por questão ou em conjunto. A integração discreta usa ηₖ₊₁ = ηₖ + yₖ − rₖ, sem fator T no acumulador; os ganhos seguem essa convenção.
+
+
+## Estrutura do projeto
+
+```text
+src/
+├── App.tsx                    # Navegação entre unidades e tema
+├── components/                # Interface, gráficos e análise da primeira unidade
+│   ├── controladores/         # Projeto, discretização e relatórios da segunda unidade
+│   └── espaco-estados/        # Formulários, passos, gráficos e relatórios da terceira unidade
+├── data/                      # Exemplos de funções de transferência
+├── math/                      # Parser, polinômios, Routh-Hurwitz e motor do LGR
+├── lib/
+│   ├── controladores/         # Cálculos de projeto e discretização
+│   ├── espaco-estados/        # Modelos, projeto e simulação em espaço de estados
+│   └── lgr/                   # Rotinas auxiliares do lugar das raízes
+└── types/                     # Tipos compartilhados e declarações
+```
+
+Os testes ficam junto aos módulos, em arquivos `*.test.ts` e `*.test.tsx`. A interface usa KaTeX para as expressões matemáticas e Plotly para os gráficos.
+
+## Dados e limitações
+
+Os dados são mantidos em memória: recarregar a página restaura os valores iniciais. Nas listas 2 a 4 da terceira unidade, os rascunhos são preservados ao trocar de questão dentro da mesma lista; trocar a aba de conteúdo reinicia seus rascunhos.
+
+Os resultados numéricos servem de apoio ao estudo. Confira as convenções de realimentação, o período de amostragem, os polos obtidos e as verificações de viabilidade apresentados na resolução antes de interpretar a simulação.
