@@ -196,7 +196,7 @@
   padding: 20px clamp(12px, 3vw, 32px);
   border-bottom: 1px solid var(--border-color);
 }
-.u3-listas input {
+.u3-listas input:not([type='checkbox']):not([type='radio']) {
   box-sizing: border-box;
   min-height: 44px;
   width: 100%;

@@ -18,6 +18,9 @@ describe('Unidade 3 · lista e projetos', () => {
     expect(html).toContain('Incluir polinomio desejado');
     expect(html).not.toContain('<textarea>1 14');
     expect(html).toContain('Questão 4');
+    expect(html).toContain('Gerar PDF desta questão');
+    expect(html).not.toContain('Imprimir resolução');
+    expect(html).not.toMatch(/<button[^>]*disabled[^>]*>Gerar PDF desta questão/);
   });
   for (const m of models.filter(x => x.projeto)) {
     it(`${m.name}: ganhos produzem os polinômios especificados`, () => {

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import OpcoesPdfModal, { tituloQuestaoPdf } from './OpcoesPdfModal';
 import { MathView } from './MathView';
 import { StepNavigator } from './StepNavigator';
 import { polinomioLatex } from '../lib/controladores/formatacao';
@@ -480,6 +482,8 @@ export function PassosAnaliseEstados({
 }
 
 function AnaliseProjetoEstados() {
+  const [opcoesPdf, setOpcoesPdf] = useState(false);
+  const [relatorioPdf, setRelatorioPdf] = useState<{ steps: PassoAnaliseEstados[]; titulo: string; enunciado: string; numero?: number } | null>(null);
   const [selected, setSelected] = useState(0);
   const [a, A] = useState(models[0].a),
     [b, B] = useState(models[0].b),
@@ -493,6 +497,7 @@ function AnaliseProjetoEstados() {
   const [all, setAll] = useState(false);
   const invalidate = () => {
     R(null);
+    setRelatorioPdf(null);
     E('');
   };
   function selecionar(index: number) {
@@ -530,9 +535,10 @@ function AnaliseProjetoEstados() {
     </label>
   );
   return (
-    <article className="u3">
-      <h1>Espaço de estados (Lista 1)</h1>
-      <p>
+    <article className={`u3 u3-listas ${relatorioPdf ? 'u3-has-report' : ''}`}>
+      <div className="u3-workspace">
+      <h1 className="no-print">Espaço de estados (Lista 1)</h1>
+      <p className="no-print">
         Analise estabilidade, controlabilidade e observabilidade. Projete realimentação de estados e observadores por
         Ackermann.
       </p>
@@ -584,8 +590,8 @@ function AnaliseProjetoEstados() {
         <button className="btn btn-primary" onClick={solve}>
           {incluir ? 'Analisar e projetar' : 'Analisar sistema'}
         </button>{' '}
-        <button className="btn btn-secondary" onClick={() => window.print()} disabled={!result}>
-          Imprimir resolução
+        <button className="btn btn-secondary" onClick={() => setOpcoesPdf(true)}>
+          Gerar PDF desta questão
         </button>
       </div>
       {err && <p role="alert">{err}</p>}
@@ -609,6 +615,32 @@ function AnaliseProjetoEstados() {
           <PassosAnaliseEstados steps={result} current={current} all={all} />
         </div>
       )}
+      </div>
+      {opcoesPdf && <OpcoesPdfModal onCancel={() => setOpcoesPdf(false)} onConfirm={numero => {
+        setOpcoesPdf(false);
+        try {
+          const canonical = selected === 4 && a === models[4].a && b === models[4].b && c === models[4].c;
+          const steps = gerarPassos(a, b, c, incluir, p, o, canonical);
+          flushSync(() => {
+            setRelatorioPdf({ steps, titulo: models[selected].name, enunciado: models[selected].descricao, numero });
+            E('');
+          });
+          requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+        } catch (error) {
+          E((error as Error).message);
+        }
+      }} />}
+      <div className="u3-report">
+        {relatorioPdf && <article className="u3-report-question">
+          <h2>{tituloQuestaoPdf(relatorioPdf.titulo, true, relatorioPdf.numero)}</h2>
+          <p>{relatorioPdf.enunciado}</p>
+          <p>Resolução calculada com os dados abaixo. Entradas personalizadas podem diferir do enunciado original.</p>
+          {relatorioPdf.steps.map((step, i) => <section key={i}>
+            <h2>{i + 1}. {step.title}</h2>
+            {step.content}
+          </section>)}
+        </article>}
+      </div>
     </article>
   );
 }
