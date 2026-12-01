@@ -1,9 +1,12 @@
+import { useState } from 'react';
+import OpcoesPdfModal from './OpcoesPdfModal';
 import './espaco-estados/espacamento.css';
 import { useExerciciosEstados } from './espaco-estados/useExerciciosEstados';
 import { CamposEstados } from './espaco-estados/CamposEstados';
 import { ResolucaoEstados } from './espaco-estados/ResolucaoEstados';
 import { Relatorio } from './espaco-estados/RelatorioEstados';
 export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
+  const [opcoesPdf, setOpcoesPdf] = useState(false);
   const {
     exercicios,
     selected,
@@ -13,6 +16,7 @@ export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
     current,
     all,
     report,
+    numeroQuestao,
     select,
     setDraft,
     update,
@@ -26,7 +30,13 @@ export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
   return (
     <article className={`u3 u3-listas ${report.length ? 'u3-has-report' : ''}`}>
       <div className="u3-workspace">
-        <h1>{lista === 2 ? 'Seguidores de referência (Lista 2)' : lista === 4 ? 'Seguidores discretos (Lista 4)' : 'Sistemas discretos (Lista 3)'}</h1>
+        <h1>
+          {lista === 2
+            ? 'Seguidores de referência (Lista 2)'
+            : lista === 4
+              ? 'Seguidores discretos (Lista 4)'
+              : 'Sistemas discretos (Lista 3)'}
+        </h1>
         <label className="no-print">
           Exercício
           <select value={selected} onChange={ev => select(Number(ev.target.value))}>
@@ -46,7 +56,7 @@ export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
           <button className="btn btn-secondary" onClick={restore}>
             Restaurar enunciado
           </button>
-          <button className="btn btn-secondary" onClick={() => print(false)}>
+          <button className="btn btn-secondary" onClick={() => setOpcoesPdf(true)}>
             Gerar PDF desta questão
           </button>
           <button className="btn btn-secondary" onClick={() => print(true)}>
@@ -68,11 +78,21 @@ export default function ExerciciosEstados({ lista }: { lista: 2 | 3 | 4 }) {
           />
         )}
       </div>
+      {opcoesPdf && (
+        <OpcoesPdfModal
+          onCancel={() => setOpcoesPdf(false)}
+          onConfirm={numero => {
+            setOpcoesPdf(false);
+            print(false, numero);
+          }}
+        />
+      )}
       <div className="u3-report">
         {report.map((r, i) => (
-          <Relatorio key={i} r={r} />
+          <Relatorio key={i} r={r} questaoUnica={report.length === 1} numeroQuestao={numeroQuestao} />
         ))}
       </div>
     </article>
   );
 }
+

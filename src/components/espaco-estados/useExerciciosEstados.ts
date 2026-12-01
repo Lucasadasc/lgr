@@ -19,6 +19,7 @@ export function useExerciciosEstados(lista: 2 | 3 | 4) {
     [error, setError] = useState(''),
     [current, setCurrent] = useState(0),
     [all, setAll] = useState(false);
+  const [numeroQuestao, setNumeroQuestao] = useState<number>();
   const [report, setReport] = useState<Resultado[]>([]);
 
   function invalidate() {
@@ -75,10 +76,11 @@ export function useExerciciosEstados(lista: 2 | 3 | 4) {
     }
   }
 
-  function print(whole: boolean) {
+  function print(whole: boolean, numero?: number) {
     try {
       const reports = whole ? drafts.map(calculate) : [calculate(draft)];
       flushSync(() => {
+        setNumeroQuestao(whole ? undefined : numero);
         setReport(reports);
         setError('');
       });
@@ -97,6 +99,7 @@ export function useExerciciosEstados(lista: 2 | 3 | 4) {
     current,
     all,
     report,
+    numeroQuestao,
     select,
     setDraft,
     update,

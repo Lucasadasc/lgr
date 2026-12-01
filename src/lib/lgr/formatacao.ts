@@ -1,11 +1,11 @@
 // Formatação para exibição (não faz parte dos 12 passos; só apresentação)
-import type { Complex } from "./tipos";
+import type { Complex } from './tipos';
 
 export function formatarComplexo(z: Complex, decimais = 4): string {
   const parteReal = +z.re.toFixed(decimais);
   const parteImag = +z.im.toFixed(decimais);
   if (Math.abs(parteImag) < 1e-10) return `${parteReal}`;
-  const sinal = parteImag >= 0 ? "+" : "-";
+  const sinal = parteImag >= 0 ? '+' : '-';
   return `${parteReal} ${sinal} ${Math.abs(parteImag)}j`;
 }
 
@@ -54,7 +54,7 @@ export function anguloParcelaParaLatex(
   const rotulo = `${simbolo}_{${indice}}`;
   const resultado = `${numFix(ang, decimais)}^{\\circ}`;
   if (Math.abs(vetorRe) < 1e-12) {
-    const sinal = vetorIm >= 0 ? "90.00" : "-90.00";
+    const sinal = vetorIm >= 0 ? '90.00' : '-90.00';
     return `${rotulo} = \\angle(${vetor}) = ${numFix(Number(sinal), decimais)}^{\\circ}`;
   }
   const num = numFix(vetorIm, decimais);
@@ -76,7 +76,7 @@ export function anguloMemoriaParaLatex(
   const vetor = vetorParaLatex(vetorRe, vetorIm, decimais);
   const resultado = `${numFix(ang, decimais)}^{\\circ}`;
   if (Math.abs(vetorRe) < 1e-12) {
-    const reto = vetorIm >= 0 ? "90.00" : "-90.00";
+    const reto = vetorIm >= 0 ? '90.00' : '-90.00';
     return `${rotulo} = \\angle(${vetor}) = ${numFix(Number(reto), decimais)}^{\\circ}`;
   }
   const num = numFix(vetorIm, decimais);
@@ -101,7 +101,7 @@ export function distanciaParaLatex(
   return `${simbolo}_{${indice}} = \\sqrt{(${sx})^{2} + (${sy})^{2}} = ${numFix(d, decimais)}`;
 }
 
-export function fatorLinearParaLatex(r: Complex, variavel = "s"): string {
+export function fatorLinearParaLatex(r: Complex, variavel = 's'): string {
   const re = +r.re.toFixed(4);
   const im = +r.im.toFixed(4);
   if (Math.abs(im) < 1e-9) {
@@ -112,18 +112,11 @@ export function fatorLinearParaLatex(r: Complex, variavel = "s"): string {
   return `(${variavel} - (${complexoParaLatex(r)}))`;
 }
 
-export function fatoresParaLatex(
-  raizes: readonly Complex[],
-  variavel = "s",
-): string {
-  return raizes.map((r) => fatorLinearParaLatex(r, variavel)).join("");
+export function fatoresParaLatex(raizes: readonly Complex[], variavel = 's'): string {
+  return raizes.map(r => fatorLinearParaLatex(r, variavel)).join('');
 }
 
-export function polinomioFatoradoParaLatex(
-  raizes: readonly Complex[],
-  coefLider: number,
-  variavel = "s",
-): string {
+export function polinomioFatoradoParaLatex(raizes: readonly Complex[], coefLider: number, variavel = 's'): string {
   const fatores = fatoresParaLatex(raizes, variavel);
   if (!fatores) return formatarNumLatex(coefLider);
   if (Math.abs(coefLider - 1) < 1e-9) return fatores;
@@ -131,37 +124,18 @@ export function polinomioFatoradoParaLatex(
   return `${formatarNumLatex(coefLider)} \\cdot ${fatores}`;
 }
 
-export function polinomioParaTexto(
-  coeficientes: readonly number[],
-  variavel = "s",
-): string {
+export function polinomioParaTexto(coeficientes: readonly number[], variavel = 's'): string {
   const grau = coeficientes.length - 1;
   const partes: string[] = [];
   coeficientes.forEach((coef, k) => {
     const expoente = grau - k;
     if (Math.abs(coef) < 1e-12) return;
     const abs = Math.abs(coef);
-    const coefStr =
-      expoente === 0
-        ? `${+abs.toFixed(4)}`
-        : Math.abs(abs - 1) < 1e-12
-          ? ""
-          : `${+abs.toFixed(4)}`;
+    const coefStr = expoente === 0 ? `${+abs.toFixed(4)}` : Math.abs(abs - 1) < 1e-12 ? '' : `${+abs.toFixed(4)}`;
     const termo =
-      expoente === 0
-        ? coefStr
-        : expoente === 1
-          ? `${coefStr}${variavel}`
-          : `${coefStr}${variavel}^${expoente}`;
-    partes.push(
-      partes.length === 0
-        ? coef < 0
-          ? `-${termo}`
-          : termo
-        : coef < 0
-          ? ` - ${termo}`
-          : ` + ${termo}`,
-    );
+      expoente === 0 ? coefStr : expoente === 1 ? `${coefStr}${variavel}` : `${coefStr}${variavel}^${expoente}`;
+    partes.push(partes.length === 0 ? (coef < 0 ? `-${termo}` : termo) : coef < 0 ? ` - ${termo}` : ` + ${termo}`);
   });
-  return partes.join("") || "0";
+  return partes.join('') || '0';
 }
+

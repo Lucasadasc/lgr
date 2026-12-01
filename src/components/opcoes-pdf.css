@@ -1,0 +1,20 @@
+.pdf-options {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.5rem;
+  overflow-y: auto;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+}
+.pdf-options::backdrop { background: rgba(0, 0, 0, 0.75); }
+.pdf-options form { display: grid; gap: 1.25rem; }
+.pdf-options h2, .pdf-options p { margin: 0; }
+.pdf-options p { line-height: 1.6; }
+.pdf-options-number { display: grid; gap: 0.5rem; }
+.pdf-options-number input { width: 100%; box-sizing: border-box; }
+.pdf-options-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+.pdf-options :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+@media print { .pdf-options { display: none; } }

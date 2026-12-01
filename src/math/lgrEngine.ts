@@ -35,14 +35,15 @@ export function solveLgr(openLoopNum: Polynomial, openLoopDen: Polynomial): LgrS
   const { candidates: breakawayCandidates, valid: validBreakaways } = calculateBreakawayPoints(
     openLoopNum,
     openLoopDen,
-    realSegments
+    realSegments,
   );
 
   // 5. Imaginary Crossings & Routh Table (Step 9)
-  const { routhTable, crossings: imaginaryCrossings, stabilityRange } = calculateRouthAndCrossings(
-    openLoopNum,
-    openLoopDen
-  );
+  const {
+    routhTable,
+    crossings: imaginaryCrossings,
+    stabilityRange,
+  } = calculateRouthAndCrossings(openLoopNum, openLoopDen);
 
   // 6. Departure & Arrival Angles (Step 10)
   const departureAngles = calculateDepartureAngles(rawPoles, rawZeros, true);
@@ -54,7 +55,7 @@ export function solveLgr(openLoopNum: Polynomial, openLoopDen: Polynomial): LgrS
     openLoopDen,
     rawPoles,
     rawZeros,
-    validBreakaways
+    validBreakaways,
   );
 
   // 8. Generate 10 Structured Steps
@@ -97,8 +98,8 @@ export function solveLgr(openLoopNum: Polynomial, openLoopDen: Polynomial): LgrS
  */
 function calculateRealSegments(poles: Complex[], zeros: Complex[]): RealSegment[] {
   // Collect all real poles and zeros
-  const realPoles = poles.filter((p) => p.isReal()).map((p) => p.re);
-  const realZeros = zeros.filter((z) => z.isReal()).map((z) => z.re);
+  const realPoles = poles.filter(p => p.isReal()).map(p => p.re);
+  const realZeros = zeros.filter(z => z.isReal()).map(z => z.re);
 
   // All critical points on real axis, sorted in descending order
   const allPoints = [...realPoles, ...realZeros].sort((a, b) => b - a);
@@ -120,7 +121,7 @@ function calculateRealSegments(poles: Complex[], zeros: Complex[]): RealSegment[
     const mid = isFinite(left) ? (left + right) / 2 : right - 1;
 
     // Count real poles + zeros > mid
-    const countToRight = allPoints.filter((pt) => pt > mid).length;
+    const countToRight = allPoints.filter(pt => pt > mid).length;
 
     if (countToRight % 2 === 1) {
       segments.push({
@@ -139,12 +140,7 @@ function calculateRealSegments(poles: Complex[], zeros: Complex[]): RealSegment[
 /**
  * Step 7: Asymptotes calculation
  */
-function calculateAsymptotes(
-  poles: Complex[],
-  zeros: Complex[],
-  nP: number,
-  nZ: number
-): AsymptoteInfo {
+function calculateAsymptotes(poles: Complex[], zeros: Complex[], nP: number, nZ: number): AsymptoteInfo {
   const numAsymptotes = nP - nZ;
   if (numAsymptotes <= 0) {
     return {
@@ -171,7 +167,9 @@ function calculateAsymptotes(
     const normalized = Math.abs(deg % 360);
     anglesDeg.push(parseFloat(normalized.toFixed(2)));
     anglesRad.push((normalized * Math.PI) / 180);
-    anglesFormula.push(`\\phi_{A,${q}} = \\frac{2(${q}) + 1}{${numAsymptotes}} \\times 180^\\circ = ${parseFloat(normalized.toFixed(2))}^\\circ`);
+    anglesFormula.push(
+      `\\phi_{A,${q}} = \\frac{2(${q}) + 1}{${numAsymptotes}} \\times 180^\\circ = ${parseFloat(normalized.toFixed(2))}^\\circ`,
+    );
   }
 
   const sigmaFormula = `\\sigma_A = \\frac{\\sum \\text{Re}(pólos) - \\sum \\text{Re}(zeros)}{n_P - n_Z} = \\frac{(${sumPolesRe.toFixed(2)}) - (${sumZerosRe.toFixed(2)})}{${numAsymptotes}} = ${sigmaARounded}`;
@@ -192,7 +190,7 @@ function calculateAsymptotes(
 function calculateBreakawayPoints(
   num: Polynomial,
   den: Polynomial,
-  realSegments: RealSegment[]
+  realSegments: RealSegment[],
 ): { candidates: BreakawayPoint[]; valid: BreakawayPoint[] } {
   // K(s) = -D(s) / N(s)
   // dK/ds = 0 -> D'(s)*N(s) - D(s)*N'(s) = 0
@@ -218,7 +216,7 @@ function calculateBreakawayPoints(
       const kVal = kComplex.re;
 
       // Check if realS lies in any real segment
-      const inSegment = realSegments.some((seg) => {
+      const inSegment = realSegments.some(seg => {
         const afterStart = seg.start === -Infinity ? true : realS >= seg.start - 1e-4;
         const beforeEnd = realS <= seg.end + 1e-4;
         return afterStart && beforeEnd;
@@ -262,18 +260,14 @@ function calculateBreakawayPoints(
     }
   }
 
-  const valid = candidates.filter((c) => c.isValid);
+  const valid = candidates.filter(c => c.isValid);
   return { candidates, valid };
 }
 
 /**
  * Step 10: Departure / Arrival Angles for complex poles / zeros
  */
-function calculateDepartureAngles(
-  targets: Complex[],
-  others: Complex[],
-  isPole: boolean
-): DepartureAngle[] {
+function calculateDepartureAngles(targets: Complex[], others: Complex[], isPole: boolean): DepartureAngle[] {
   const angles: DepartureAngle[] = [];
 
   for (let i = 0; i < targets.length; i++) {
@@ -313,9 +307,7 @@ function calculateDepartureAngles(
     }
 
     // Formula: theta_p = 180 - sum(poles) + sum(zeros)
-    let finalAngle = isPole
-      ? 180 - sumOtherTargets + sumOthers
-      : 180 - sumOtherTargets + sumOthers;
+    let finalAngle = isPole ? 180 - sumOtherTargets + sumOthers : 180 - sumOtherTargets + sumOthers;
 
     finalAngle = ((finalAngle % 360) + 360) % 360;
     const finalAngleRounded = parseFloat(finalAngle.toFixed(2));
@@ -344,8 +336,8 @@ function generateLgrTrajectories(
   num: Polynomial,
   den: Polynomial,
   poles: Complex[],
-    zeros: Complex[],
-    criticalPoints: BreakawayPoint[]
+  zeros: Complex[],
+  criticalPoints: BreakawayPoint[],
 ): { trajectories: LgrTrajectoryPoint[][]; maxRecommendedGain: number } {
   const nP = poles.length;
   if (nP === 0) return { trajectories: [], maxRecommendedGain: 100 };
@@ -366,13 +358,13 @@ function generateLgrTrajectories(
     kValues.push(k);
   }
 
-    // The locus changes from real to complex (or back) at these gains. Include
-    // them explicitly so the rendered branches meet on the real axis instead
-    // of jumping over the repeated root between two sampled gains.
-    criticalPoints
-      .filter((point) => point.isValid && point.k > 0 && point.k <= maxK)
-      .forEach((point) => kValues.push(point.k));
-    kValues.sort((a, b) => a - b);
+  // The locus changes from real to complex (or back) at these gains. Include
+  // them explicitly so the rendered branches meet on the real axis instead
+  // of jumping over the repeated root between two sampled gains.
+  criticalPoints
+    .filter(point => point.isValid && point.k > 0 && point.k <= maxK)
+    .forEach(point => kValues.push(point.k));
+  kValues.sort((a, b) => a - b);
 
   const branches: LgrTrajectoryPoint[][] = Array.from({ length: nP }, () => []);
 
@@ -398,10 +390,13 @@ function generateLgrTrajectories(
     // Minimum weight Hungarian-like nearest neighbor matching to keep branches continuous
     const matched = matchRootsContinuity(prevRoots, currentRoots);
 
-    const criticalPoint = criticalPoints.find((point) => Math.abs(point.k - k) < 1e-8);
+    const criticalPoint = criticalPoints.find(point => Math.abs(point.k - k) < 1e-8);
     if (criticalPoint) {
       const closestBranches = matched
-        .map((root, branchIndex) => ({ branchIndex, distance: Math.hypot(root.re - criticalPoint.s.re, root.im - criticalPoint.s.im) }))
+        .map((root, branchIndex) => ({
+          branchIndex,
+          distance: Math.hypot(root.re - criticalPoint.s.re, root.im - criticalPoint.s.im),
+        }))
         .sort((a, b) => a.distance - b.distance)
         .slice(0, 2);
 
@@ -484,22 +479,23 @@ function buildStep2(
   poles: PoleZero[],
   zeros: PoleZero[],
   nP: number,
-  nZ: number
+  nZ: number,
 ): LgrStepData {
   const factoredNum = num.formatFactoredLatex('s');
   const factoredDen = den.formatFactoredLatex('s');
 
-  const polesList = poles.map((p) => {
+  const polesList = poles.map(p => {
     const c = new Complex(p.re, p.im);
     return `s = ${c.format()}${p.multiplicity > 1 ? ` (multiplicidade ${p.multiplicity})` : ''}`;
   });
 
-  const zerosList = zeros.length > 0
-    ? zeros.map((z) => {
-        const c = new Complex(z.re, z.im);
-        return `s = ${c.format()}${z.multiplicity > 1 ? ` (multiplicidade ${z.multiplicity})` : ''}`;
-      })
-    : ['Nenhum zero finito (zeros no infinito)'];
+  const zerosList =
+    zeros.length > 0
+      ? zeros.map(z => {
+          const c = new Complex(z.re, z.im);
+          return `s = ${c.format()}${z.multiplicity > 1 ? ` (multiplicidade ${z.multiplicity})` : ''}`;
+        })
+      : ['Nenhum zero finito (zeros no infinito)'];
 
   return {
     stepNumber: 2,
@@ -523,9 +519,7 @@ function buildStep3(poles: PoleZero[], zeros: PoleZero[], nP: number, nZ: number
     title: 'Assinalar Pólos e Zeros no Plano s',
     subtitle: 'Localização dos pontos de partida e término do LGR',
     summary: 'Os pólos (×) marcam o início do LGR (K = 0) e os zeros (○) marcam o término (K → ∞).',
-    latexFormulas: [
-      '\\text{Pólos } \\times: K = 0 \\quad \\text{e} \\quad \\text{Zeros } \\circ: K \\to \\infty',
-    ],
+    latexFormulas: ['\\text{Pólos } \\times: K = 0 \\quad \\text{e} \\quad \\text{Zeros } \\circ: K \\to \\infty'],
     explanation:
       'Traçamos no plano complexo s = σ + jω os pólos de malha aberta com o símbolo × (vermelho) e os zeros de malha aberta com o símbolo ○ (azul). Cada ramo do LGR deve iniciar em um pólo em K=0 e convergir para um zero (finito ou no infinito) quando K cresce.',
     hasChart: true,
@@ -535,21 +529,17 @@ function buildStep3(poles: PoleZero[], zeros: PoleZero[], nP: number, nZ: number
 }
 
 function buildStep4(realSegments: RealSegment[]): LgrStepData {
-  const segmentsFormatted = realSegments.length > 0
-    ? realSegments.map(
-        (seg) =>
-          `[${isFinite(seg.start) ? seg.start : '-\\infty'}, ${seg.end}]`
-      ).join(' \\cup ')
-    : '\\emptyset \\text{ (Nenhum segmento no eixo real)}';
+  const segmentsFormatted =
+    realSegments.length > 0
+      ? realSegments.map(seg => `[${isFinite(seg.start) ? seg.start : '-\\infty'}, ${seg.end}]`).join(' \\cup ')
+      : '\\emptyset \\text{ (Nenhum segmento no eixo real)}';
 
   return {
     stepNumber: 4,
     title: 'Segmentos do Eixo Real Pertencentes ao LGR',
     subtitle: 'Aplicação da regra do número ímpar de pólos e zeros reais',
     summary: `O LGR existe nos segmentos do eixo real situados à esquerda de uma quantidade ímpar de pólos e zeros reais: ${segmentsFormatted}.`,
-    latexFormulas: [
-      `s \\in ${segmentsFormatted}`,
-    ],
+    latexFormulas: [`s \\in ${segmentsFormatted}`],
     explanation:
       'Para qualquer ponto de teste sobre o eixo real, apenas os pólos e zeros reais situados à sua direita contribuem com 180° cada para o critério de fase. Portanto, o LGR existe no eixo real nos intervalos situados à esquerda de um número ímpar de pólos e zeros reais.',
     hasChart: true,
@@ -587,24 +577,16 @@ function buildStep6(): LgrStepData {
   };
 }
 
-function buildStep7(
-  asymptotes: AsymptoteInfo,
-  nP: number,
-  nZ: number
-): LgrStepData {
-  const anglesStr = asymptotes.anglesDeg.length > 0
-    ? asymptotes.anglesDeg.map((a) => `${a}^\\circ`).join(', ')
-    : 'Nenhum';
+function buildStep7(asymptotes: AsymptoteInfo, nP: number, nZ: number): LgrStepData {
+  const anglesStr =
+    asymptotes.anglesDeg.length > 0 ? asymptotes.anglesDeg.map(a => `${a}^\\circ`).join(', ') : 'Nenhum';
 
   return {
     stepNumber: 7,
     title: 'Assíntotas para Zeros no Infinito',
     subtitle: 'Cálculo do centro de gravidade σ_A e ângulos das assíntotas ϕ_A',
     summary: `${asymptotes.numAsymptotes} ramos convergem para zeros no infinito ao longo de assíntotas centradas em σ_A = ${asymptotes.sigmaA} com ângulos ${anglesStr}.`,
-    latexFormulas: [
-      asymptotes.sigmaFormula,
-      ...asymptotes.anglesFormula,
-    ],
+    latexFormulas: [asymptotes.sigmaFormula, ...asymptotes.anglesFormula],
     explanation:
       'Quando nP > nZ, existem (nP - nZ) ramos que não terminam em zeros finitos e prosseguem em direção ao infinito ao longo de linhas retas chamadas assíntotas, que se cruzam no ponto σ_A do eixo real.',
     hasChart: true,
@@ -617,26 +599,28 @@ function buildStep8(
   num: Polynomial,
   den: Polynomial,
   candidates: BreakawayPoint[],
-  valid: BreakawayPoint[]
+  valid: BreakawayPoint[],
 ): LgrStepData {
   const dDen = den.derivative();
   const dNum = num.derivative();
   const derivPoly = dDen.mul(num).sub(den.mul(dNum));
   const derivStr = derivPoly.formatLatex('s');
 
-  const validStr = valid.length > 0
-    ? valid.map((v) => `s = ${v.s.re} \\quad (K = ${v.k})`).join('; ')
-    : '\\text{Não há pontos de saída/entrada válidos}';
+  const validStr =
+    valid.length > 0
+      ? valid.map(v => `s = ${v.s.re} \\quad (K = ${v.k})`).join('; ')
+      : '\\text{Não há pontos de saída/entrada válidos}';
 
   return {
     stepNumber: 8,
     title: 'Pontos de Saída e Entrada no Eixo Real',
     subtitle: 'Determinação dos pontos onde os ramos saem ou entram no eixo real',
-    summary: valid.length > 0
-      ? `Pontos válidos encontrados: ${validStr}.`
-      : 'Não existem pontos de saída/entrada no eixo real para este sistema.',
+    summary:
+      valid.length > 0
+        ? `Pontos válidos encontrados: ${validStr}.`
+        : 'Não existem pontos de saída/entrada no eixo real para este sistema.',
     latexFormulas: [
-      'K = -\\frac{D(s)}{N(s)} \\implies \\frac{dK}{ds} = -\\frac{D\'(s)N(s) - D(s)N\'(s)}{N(s)^2} = 0',
+      "K = -\\frac{D(s)}{N(s)} \\implies \\frac{dK}{ds} = -\\frac{D'(s)N(s) - D(s)N'(s)}{N(s)^2} = 0",
       `D'(s)N(s) - D(s)N'(s) = ${derivStr} = 0`,
       `\\text{Pontos Válidos}: ${validStr}`,
     ],
@@ -647,22 +631,20 @@ function buildStep8(
   };
 }
 
-function buildStep9(
-  routhTable: RouthRow[],
-  crossings: ImaginaryCrossing[],
-  stabilityRange: string
-): LgrStepData {
-  const crossingsStr = crossings.length > 0
-    ? crossings.map((c) => `s = \\pm ${c.omega}j \\quad \\text{em } K_{lim} = ${c.kLim}`).join(', ')
-    : '\\text{Não há cruzamento com o eixo imaginário para } K > 0';
+function buildStep9(routhTable: RouthRow[], crossings: ImaginaryCrossing[], stabilityRange: string): LgrStepData {
+  const crossingsStr =
+    crossings.length > 0
+      ? crossings.map(c => `s = \\pm ${c.omega}j \\quad \\text{em } K_{lim} = ${c.kLim}`).join(', ')
+      : '\\text{Não há cruzamento com o eixo imaginário para } K > 0';
 
   return {
     stepNumber: 9,
     title: 'Cruzamento com o Eixo Imaginário (jω)',
     subtitle: 'Determinação do ganho crítico K_lim e frequência de oscilação marginal',
-    summary: crossings.length > 0
-      ? `Cruzamento em ${crossingsStr}. Faixa de estabilidade: ${stabilityRange}.`
-      : `O sistema permanece estável/sem cruzar jω para K > 0 (${stabilityRange}).`,
+    summary:
+      crossings.length > 0
+        ? `Cruzamento em ${crossingsStr}. Faixa de estabilidade: ${stabilityRange}.`
+        : `O sistema permanece estável/sem cruzar jω para K > 0 (${stabilityRange}).`,
     latexFormulas: [
       '1 + K P(s) = 0 \\implies D(s) + K N(s) = 0',
       `\\text{Cruzamento } j\\omega: ${crossingsStr}`,
@@ -682,23 +664,19 @@ function buildStep9(
   };
 }
 
-function buildStep10(
-  departureAngles: DepartureAngle[],
-  arrivalAngles: DepartureAngle[]
-): LgrStepData {
-  const departureLatex = departureAngles.length > 0
-    ? departureAngles.map((d) => d.formula)
-    : ['\\text{Sem pólos complexos conjugados}'];
+function buildStep10(departureAngles: DepartureAngle[], arrivalAngles: DepartureAngle[]): LgrStepData {
+  const departureLatex =
+    departureAngles.length > 0 ? departureAngles.map(d => d.formula) : ['\\text{Sem pólos complexos conjugados}'];
 
-  const arrivalLatex = arrivalAngles.length > 0
-    ? arrivalAngles.map((a) => a.formula)
-    : ['\\text{Sem zeros complexos conjugados}'];
+  const arrivalLatex =
+    arrivalAngles.length > 0 ? arrivalAngles.map(a => a.formula) : ['\\text{Sem zeros complexos conjugados}'];
 
   return {
     stepNumber: 10,
     title: 'Ângulos de Partida/Chegada e Traçado Completo',
     subtitle: 'Determinação dos vetores angulares e curvas completas do LGR',
-    summary: 'Cálculo dos ângulos de partida (θ_partida) para pólos complexos e ângulos de chegada (ϕ_chegada) para zeros complexos, com visualização de todo o LGR.',
+    summary:
+      'Cálculo dos ângulos de partida (θ_partida) para pólos complexos e ângulos de chegada (ϕ_chegada) para zeros complexos, com visualização de todo o LGR.',
     latexFormulas: [
       '\\theta_{partida} = 180^\\circ - \\sum \\theta_i + \\sum \\phi_j',
       '\\phi_{chegada} = 180^\\circ - \\sum \\phi_j + \\sum \\theta_i',
@@ -720,3 +698,4 @@ function buildStep10(
     details: { departureAngles, arrivalAngles },
   };
 }
+

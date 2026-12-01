@@ -61,3 +61,4 @@ export function coeficientes(s: string, n: number) {
     throw Error(`O polinômio desejado deve ter ${n + 1} coeficientes e começar por 1.`);
   return p;
 }
+

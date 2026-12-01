@@ -16,3 +16,4 @@ export function coresDoTema() {
     font: token('--font-sans'),
   };
 }
+

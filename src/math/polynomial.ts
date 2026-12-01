@@ -14,7 +14,7 @@ export class Polynomial {
     while (firstNonZero < coeffs.length - 1 && Math.abs(coeffs[firstNonZero]) < 1e-12) {
       firstNonZero++;
     }
-    const trimmed = coeffs.slice(firstNonZero).map((c) => (Math.abs(c) < 1e-12 ? 0 : c));
+    const trimmed = coeffs.slice(firstNonZero).map(c => (Math.abs(c) < 1e-12 ? 0 : c));
     this.coeffs = trimmed.length > 0 ? trimmed : [0];
   }
 
@@ -69,7 +69,7 @@ export class Polynomial {
 
   mul(other: Polynomial | number): Polynomial {
     if (typeof other === 'number') {
-      return new Polynomial(this.coeffs.map((c) => c * other));
+      return new Polynomial(this.coeffs.map(c => c * other));
     }
     const n = this.coeffs.length;
     const m = other.coeffs.length;
@@ -107,10 +107,7 @@ export class Polynomial {
       const [a, b, c] = this.coeffs;
       const disc = b * b - 4 * a * c;
       if (disc >= 0) {
-        return [
-          new Complex((-b + Math.sqrt(disc)) / (2 * a), 0),
-          new Complex((-b - Math.sqrt(disc)) / (2 * a), 0),
-        ];
+        return [new Complex((-b + Math.sqrt(disc)) / (2 * a), 0), new Complex((-b - Math.sqrt(disc)) / (2 * a), 0)];
       } else {
         const re = -b / (2 * a);
         const im = Math.sqrt(-disc) / (2 * a);
@@ -120,7 +117,7 @@ export class Polynomial {
 
     // Monic normalization: s^n + a_{n-1}s^{n-1} + ... + a_0
     const leading = this.coeffs[0];
-    const monic = this.coeffs.map((c) => c / leading);
+    const monic = this.coeffs.map(c => c / leading);
 
     // Initial root approximation (Aberth radius initialization)
     const roots: Complex[] = [];
@@ -222,9 +219,7 @@ export class Polynomial {
     const tol = 1e-4;
 
     for (const r of rawRoots) {
-      const existing = result.find(
-        (pz) => Math.abs(pz.re - r.re) < tol && Math.abs(pz.im - r.im) < tol
-      );
+      const existing = result.find(pz => Math.abs(pz.re - r.re) < tol && Math.abs(pz.im - r.im) < tol);
       if (existing) {
         existing.multiplicity += 1;
       } else {
@@ -315,7 +310,9 @@ export class Polynomial {
         } else {
           const reVal = parseFloat((-r.re).toFixed(decimals));
           const imVal = parseFloat(r.im.toFixed(decimals));
-          factors.push(`(${variable} ${reVal >= 0 ? '+' : '-'} ${Math.abs(reVal)} ${imVal >= 0 ? '-' : '+'} ${Math.abs(imVal)}j)`);
+          factors.push(
+            `(${variable} ${reVal >= 0 ? '+' : '-'} ${Math.abs(reVal)} ${imVal >= 0 ? '-' : '+'} ${Math.abs(imVal)}j)`,
+          );
           used.add(i);
         }
       }
@@ -344,3 +341,4 @@ export class Polynomial {
     return [...pad, ...this.coeffs];
   }
 }
+

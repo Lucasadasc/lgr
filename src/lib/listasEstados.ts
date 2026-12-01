@@ -5,3 +5,4 @@ export { valores, lerMatriz, modelo, coeficientes } from './espaco-estados/entra
 export { exponencial, zoh } from './espaco-estados/discretizacao';
 export { projeto, resolverEstado, type SolucaoEstado } from './espaco-estados/projeto';
 export { simularEstado, type SerieEstado } from './espaco-estados/simulacao';
+

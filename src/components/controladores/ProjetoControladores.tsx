@@ -1,3 +1,4 @@
+import OpcoesPdfModal from '../OpcoesPdfModal';
 import { analisarModeloPersonalizado, type ConfiguracaoPersonalizada } from '../../lib/controladores/personalizado';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { MathView } from '../MathView';
@@ -89,6 +90,8 @@ export default function ProjetoControladores({
   const [erro, setErro] = useState<string | null>(null);
   const [preparandoImpressao, setPreparandoImpressao] = useState(false);
   const [erroImpressao, setErroImpressao] = useState<string | null>(null);
+  const [opcoesPdf, setOpcoesPdf] = useState(false);
+  const [numeroQuestao, setNumeroQuestao] = useState<number>();
   const [impressao, setImpressao] = useState<ResolucaoImpressao[] | null>(null);
   const atual = useMemo(() => {
     if (!resultado) return [];
@@ -109,7 +112,7 @@ export default function ProjetoControladores({
     window.addEventListener('afterprint', restaurar);
     return () => window.removeEventListener('afterprint', restaurar);
   }, []);
-  async function imprimir(completa: boolean) {
+  async function imprimir(completa: boolean, numero?: number) {
     setPreparandoImpressao(true);
     setErroImpressao(null);
     try {
@@ -118,7 +121,10 @@ export default function ProjetoControladores({
       // Monta o documento antes de abrir o diálogo. KaTeX e fontes devem
       // terminar de carregar mesmo quando a lista ainda não estava na tela.
       await import('katex');
-      flushSync(() => setImpressao(resolucoes));
+      flushSync(() => {
+        setNumeroQuestao(completa ? undefined : numero);
+        setImpressao(resolucoes);
+      });
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       if (document.fonts) {
         await Promise.all(
@@ -508,7 +514,7 @@ export default function ProjetoControladores({
             r={resultado}
             completa={completa}
             ativo={ativo}
-            aoImprimir={() => void imprimir(false)}
+            aoImprimir={() => setOpcoesPdf(true)}
             preparandoImpressao={preparandoImpressao}
             discretizacao={discretizacao}
             aoEditarDiscretizacao={setDiscretizacao}
@@ -517,7 +523,16 @@ export default function ProjetoControladores({
           <p className="ajuda">Selecione um exercício ou preencha os dados e clique em Projetar controlador.</p>
         )}
       </div>
-      <RelatorioImpressao resolucoes={impressao ?? atual} />
+      {opcoesPdf && (
+        <OpcoesPdfModal
+          onCancel={() => setOpcoesPdf(false)}
+          onConfirm={numero => {
+            setOpcoesPdf(false);
+            void imprimir(false, numero);
+          }}
+        />
+      )}
+      <RelatorioImpressao resolucoes={impressao ?? atual} numeroQuestao={numeroQuestao} />
     </div>
   );
 }

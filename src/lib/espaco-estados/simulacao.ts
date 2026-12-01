@@ -79,3 +79,4 @@ export function simularEstado(
   }
   return { eixo, series, limitada };
 }
+

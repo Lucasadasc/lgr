@@ -14,7 +14,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme, onOpenPres
       <div className="header-content">
         {/* Brand */}
         <div className="header-brand">
-          <div className="brand-icon">
+          <div className="brand-icon no-print">
             <Activity size={24} />
           </div>
           <div className="brand-titles">
@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme, onOpenPres
         </div>
 
         {/* Actions */}
-        <div className="header-actions">
+        <div className="header-actions no-print">
           <button className="btn btn-secondary" onClick={onOpenPresets} style={{ fontSize: '0.825rem' }}>
             <BookOpen size={15} color="var(--color-cyan)" />
             <span>Exemplos & Exercícios</span>

@@ -37,6 +37,22 @@ describe('Listas da unidade 3 · conteúdo e relatório', () => {
         expect(html).not.toContain('Referência teórica:');
         expect(html).not.toContain('NaN');
         expect(html).not.toContain('Infinity');
+        expect(html).toContain(exercicio.titulo);
+        expect(html).toContain(`(Lista ${lista})`);
+        expect(html).toContain('<h1>Unidade 3');
+        const unica = renderToStaticMarkup(
+          <Relatorio questaoUnica r={{ exercicio, solucao, lista, t: 1, horizonte: 30, x0: Array(solucao.n).fill(0), referencia: 1 }} />,
+        );
+        const numerada = renderToStaticMarkup(
+          <Relatorio questaoUnica numeroQuestao={12} r={{ exercicio, solucao, lista, t: 1, horizonte: 30, x0: Array(solucao.n).fill(0), referencia: 1 }} />,
+        );
+        expect(numerada).toContain(`<h2>Questão 12 · ${exercicio.titulo.replace(/^Questão\s+\d+\s*·\s*/, '')}</h2>`);
+        expect(numerada).not.toContain(`(Lista ${lista})`);
+        expect(numerada).not.toContain('<h1>');
+        expect(unica).not.toContain('<h1>');
+        expect(unica).not.toContain(`(Lista ${lista})`);
+        expect(unica).not.toContain('Questão ');
+        expect(unica).toContain(exercicio.titulo.replace(/^Questão\s+\d+\s*·\s*/, ''));
         expect(html.match(/class="u3-print-chart"/g)).toHaveLength(lista === 4 && !solucao.feedback ? 1 : 4);
         expect(html).toContain('Controlabilidade e observabilidade');
         if (solucao.feedback) expect(html).toContain('Erro máximo escalonado');

@@ -11,3 +11,4 @@ export interface ExercicioEstados {
   o?: string;
   discretizar?: boolean;
 }
+

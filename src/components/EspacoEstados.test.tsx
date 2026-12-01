@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import EspacoEstados, { models, analisar, projetar, poly, parse, gerarPassos, PassosAnaliseEstados } from './EspacoEstados';
+import EspacoEstados, {
+  models,
+  analisar,
+  projetar,
+  poly,
+  parse,
+  gerarPassos,
+  PassosAnaliseEstados,
+} from './EspacoEstados';
 const transpose = (a: number[][]) => a[0].map((_, j) => a.map(r => r[j]));
 describe('Unidade 3 · lista e projetos', () => {
   it('inclui todos os exercícios e deixa projetos habilitados somente nas questões 2, 3 e 4', () => {
@@ -81,3 +89,4 @@ describe('Unidade 3 · memória de cálculo', () => {
     expect(steps.some(s => s.title.includes('Aplicar Ackermann'))).toBe(false);
   });
 });
+

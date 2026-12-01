@@ -3,7 +3,7 @@ import { ImaginaryCrossing, RouthRow } from '../types/lgr';
 
 export function calculateRouthAndCrossings(
   num: Polynomial,
-  den: Polynomial
+  den: Polynomial,
 ): {
   routhTable: RouthRow[];
   crossings: ImaginaryCrossing[];
@@ -27,7 +27,8 @@ export function calculateRouthAndCrossings(
 
   // Fine-grained numerical scan with Newton-Raphson refinement
   const evalAtJW = (w: number) => {
-    let rd = 0, id = 0;
+    let rd = 0,
+      id = 0;
     for (let p = 0; p <= degD; p++) {
       const power = degD - p;
       const c = den.coeffs[p];
@@ -39,7 +40,8 @@ export function calculateRouthAndCrossings(
       }
     }
 
-    let rn = 0, in_ = 0;
+    let rn = 0,
+      in_ = 0;
     for (let p = 0; p <= degN; p++) {
       const power = degN - p;
       const c = num.coeffs[p];
@@ -72,7 +74,7 @@ export function calculateRouthAndCrossings(
           high = mid;
           break;
         }
-        if ((evalAtJW(low).det > 0) === (resMid.det > 0)) {
+        if (evalAtJW(low).det > 0 === resMid.det > 0) {
           low = mid;
         } else {
           high = mid;
@@ -90,7 +92,7 @@ export function calculateRouthAndCrossings(
 
       if (!isNaN(k) && k > 0.0001 && isFinite(k)) {
         // Avoid duplicates
-        const exists = wCandidates.some((c) => Math.abs(c.w - finalW) < 1e-3);
+        const exists = wCandidates.some(c => Math.abs(c.w - finalW) < 1e-3);
         if (!exists) {
           wCandidates.push({ w: finalW, k });
         }
@@ -190,3 +192,4 @@ function formatKExpr(d: number, n: number): string {
   const sign = n > 0 ? '+' : '-';
   return `${dStr} ${sign} ${nStr}`;
 }
+

@@ -7,9 +7,16 @@ import { discretizar } from './discretizacao';
 import { equacaoDiferencas } from './formatacao';
 import { avaliarPolinomioComplexo, dividirComplexos } from '../lgr';
 
-const entrada = (num = 'a', den = '1; b', modo: 'informar' | 'sintetizar' = 'sintetizar'): EntradaProjeto<'personalizado'> => ({
-  G: { num: [1], den: [1, 1] }, H: { num: [1], den: [1] }, topologia: 'personalizado',
-  especificacao: { modo: 'polo', re: -2, im: 3 }, personalizado: { modo, numerador: num, denominador: den },
+const entrada = (
+  num = 'a',
+  den = '1; b',
+  modo: 'informar' | 'sintetizar' = 'sintetizar',
+): EntradaProjeto<'personalizado'> => ({
+  G: { num: [1], den: [1, 1] },
+  H: { num: [1], den: [1] },
+  topologia: 'personalizado',
+  especificacao: { modo: 'polo', re: -2, im: 3 },
+  personalizado: { modo, numerador: num, denominador: den },
 });
 
 describe('controlador personalizado', () => {
@@ -22,7 +29,11 @@ describe('controlador personalizado', () => {
     expect(r.residuo).toBeLessThan(1e-12);
   });
   it('inclui os ganhos originais de G e H na síntese da lista 2', () => {
-    const r = projetarControlador({ ...EXERCICIOS_LISTA2[1].entrada, topologia: 'personalizado', personalizado: entrada().personalizado });
+    const r = projetarControlador({
+      ...EXERCICIOS_LISTA2[1].entrada,
+      topologia: 'personalizado',
+      personalizado: entrada().personalizado,
+    });
     if (r.tipo !== 'personalizado') throw Error('Tipo incorreto');
     expect(r.parametros.a).toBeCloseTo(7995 / 2104, 10);
     expect(r.parametros.b).toBeCloseTo(738 / 263, 10);
@@ -35,7 +46,10 @@ describe('controlador personalizado', () => {
     expect(analisarExpressaoAfim('-(2*a+1)/4')).toEqual({ constante: -0.25, termos: { a: -0.5 } });
   });
   it('resolve um parâmetro quando as duas equações são compatíveis', () => {
-    const r = projetarControlador({ ...entrada('k', '1; 0'), especificacao: { modo: 'polo', re: -0.5, im: Math.sqrt(3) / 2 } });
+    const r = projetarControlador({
+      ...entrada('k', '1; 0'),
+      especificacao: { modo: 'polo', re: -0.5, im: Math.sqrt(3) / 2 },
+    });
     if (r.tipo !== 'personalizado') throw Error('Tipo incorreto');
     expect(r.parametros.k).toBeCloseTo(1, 12);
     expect(r.poloAtendido).toBe(true);
@@ -53,10 +67,14 @@ describe('controlador personalizado', () => {
     expect(() => requisitosImpressao(criarResolucaoImpressao(r))).not.toThrow();
   });
   it.each([
-    ['a*b', '1; b', /afins/], ['a+b', '1; 1', /singulares/],
-    ['a', '1; 0', /não satisfazem/], ['a+b+c', '1; b', /um ou dois/],
-    ['1', '0', /denominador/], ['1; ', '1', /coeficientes/],
-    ['globalThis.alert(1)', '1', /inválid/], ['1/0', '1', /constante/],
+    ['a*b', '1; b', /afins/],
+    ['a+b', '1; 1', /singulares/],
+    ['a', '1; 0', /não satisfazem/],
+    ['a+b+c', '1; b', /um ou dois/],
+    ['1', '0', /denominador/],
+    ['1; ', '1', /coeficientes/],
+    ['globalThis.alert(1)', '1', /inválid/],
+    ['1/0', '1', /constante/],
   ])('rejeita modelo inválido %s / %s', (num, den, message) => {
     expect(() => projetarControlador(entrada(num, den))).toThrow(message);
   });
@@ -79,7 +97,9 @@ describe('memória algébrica da discretização', () => {
     expect(equacaoDiferencas(d)).toContain('-1u[k-1]');
   });
   it.each(['forward', 'backward', 'tustin'] as const)('preserva a função por substituição em %s', metodo => {
-    const tf = { num: [2, 3, 4], den: [1, 5, 6] }, T = 0.25, z = { re: 1.5, im: 0.7 };
+    const tf = { num: [2, 3, 4], den: [1, 5, 6] },
+      T = 0.25,
+      z = { re: 1.5, im: 0.7 };
     const d = discretizar(tf, T, metodo);
     const s = dividirComplexos(avaliarPolinomioComplexo(d.memoria.u, z), avaliarPolinomioComplexo(d.memoria.v, z));
     const esperado = dividirComplexos(avaliarPolinomioComplexo(tf.num, s), avaliarPolinomioComplexo(tf.den, s));
@@ -88,3 +108,4 @@ describe('memória algébrica da discretização', () => {
     expect(obtido.im).toBeCloseTo(esperado.im, 11);
   });
 });
+

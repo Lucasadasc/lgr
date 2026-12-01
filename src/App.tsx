@@ -22,7 +22,9 @@ const ProjetoControladores = lazy(() => import('./components/controladores/Proje
 export const App: React.FC = () => {
   const [visitedControladores, setVisitedControladores] = useState(false);
   const [unit, setUnit] = useState<1 | 2 | 3 | 4>(1);
-  useEffect(() => { document.body.dataset.impressaoUnidade = String(unit); }, [unit]);
+  useEffect(() => {
+    document.body.dataset.impressaoUnidade = String(unit);
+  }, [unit]);
 
   // Theme state
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
@@ -53,7 +55,7 @@ export const App: React.FC = () => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   // Compute LGR Solution
@@ -94,7 +96,7 @@ export const App: React.FC = () => {
   };
 
   const handleApplyController = (newGNum: string, newGDen: string) => {
-    setInputData((prev) => ({
+    setInputData(prev => ({
       ...prev,
       gNum: newGNum,
       gDen: newGDen,
@@ -104,9 +106,19 @@ export const App: React.FC = () => {
   };
 
   const handleDesign = (result: ResultadoProjeto) => {
-    const compensated = { num: new Polynomial(result.Gc.num).mul(new Polynomial(result.entrada.G.num)).coeffs, den: new Polynomial(result.Gc.den).mul(new Polynomial(result.entrada.G.den)).coeffs };
-    setInputData({ gNum: compensated.num.join(', '), gDen: compensated.den.join(', '), hNum: result.entrada.H.num.join(', '), hDen: result.entrada.H.den.join(', ') });
-    setActiveTab('steps'); setCurrentStepIndex(9); setUnit(1);
+    const compensated = {
+      num: new Polynomial(result.Gc.num).mul(new Polynomial(result.entrada.G.num)).coeffs,
+      den: new Polynomial(result.Gc.den).mul(new Polynomial(result.entrada.G.den)).coeffs,
+    };
+    setInputData({
+      gNum: compensated.num.join(', '),
+      gDen: compensated.den.join(', '),
+      hNum: result.entrada.H.num.join(', '),
+      hDen: result.entrada.H.den.join(', '),
+    });
+    setActiveTab('steps');
+    setCurrentStepIndex(9);
+    setUnit(1);
   };
 
   return (
@@ -122,129 +134,173 @@ export const App: React.FC = () => {
       {/* Main Container */}
       <main className="main-content">
         <nav className="tabs-container unit-tabs no-print" aria-label="Unidades da disciplina">
-          <button id="nav-lgr" className={`tab-btn ${unit === 1 ? 'active' : ''}`} aria-pressed={unit === 1} onClick={() => setUnit(1)}>1ª Unidade · Lugar das raízes</button>
-          <button id="nav-controladores" className={`tab-btn ${unit === 2 ? 'active' : ''}`} aria-pressed={unit === 2} onClick={() => { setVisitedControladores(true); setUnit(2); }}>2ª Unidade · Projeto e discretização</button>
-        <button className={`tab-btn ${unit === 3 ? 'active' : ''}`} onClick={() => setUnit(3)} aria-pressed={unit === 3}>3ª Unidade · Espaço de estados</button></nav>
+          <button
+            id="nav-lgr"
+            className={`tab-btn ${unit === 1 ? 'active' : ''}`}
+            aria-pressed={unit === 1}
+            onClick={() => setUnit(1)}
+          >
+            1ª Unidade · Lugar das raízes
+          </button>
+          <button
+            id="nav-controladores"
+            className={`tab-btn ${unit === 2 ? 'active' : ''}`}
+            aria-pressed={unit === 2}
+            onClick={() => {
+              setVisitedControladores(true);
+              setUnit(2);
+            }}
+          >
+            2ª Unidade · Projeto e discretização
+          </button>
+          <button
+            className={`tab-btn ${unit === 3 ? 'active' : ''}`}
+            onClick={() => setUnit(3)}
+            aria-pressed={unit === 3}
+          >
+            3ª Unidade · Espaço de estados
+          </button>
+        </nav>
         <div hidden={unit !== 1} className="unit-one" aria-labelledby="nav-lgr">
-        {/* Input Configuration & Plant Definition */}
-        <InputSection
-          inputData={inputData}
-          onChangeInput={setInputData}
-          onApplyPreset={handleApplyPreset}
-          onSolve={() => {}}
-          openPresetModal={() => setIsPresetsOpen(true)}
-        />
+          {/* Input Configuration & Plant Definition */}
+          <InputSection
+            inputData={inputData}
+            onChangeInput={setInputData}
+            onApplyPreset={handleApplyPreset}
+            onSolve={() => {}}
+            openPresetModal={() => setIsPresetsOpen(true)}
+          />
 
-        {/* Feature Tabs (Passo a Passo / Testador de Ponto / Controladores) */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div className="tabs-container feature-tabs">
-            <button
-              className={`tab-btn ${activeTab === 'steps' ? 'active' : ''}`}
-              onClick={() => setActiveTab('steps')}
+          {/* Feature Tabs (Passo a Passo / Testador de Ponto / Controladores) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+            }}
+          >
+            <div className="tabs-container feature-tabs">
+              <button
+                className={`tab-btn ${activeTab === 'steps' ? 'active' : ''}`}
+                onClick={() => setActiveTab('steps')}
+              >
+                <Layers size={15} color="var(--color-cyan)" />
+                Passo a Passo (10 Passos)
+              </button>
+              <button
+                className={`tab-btn ${activeTab === 'tester' ? 'active' : ''}`}
+                onClick={() => setActiveTab('tester')}
+              >
+                <Target size={15} color="var(--color-purple)" />
+                Testador de Ponto (Seção 2.4)
+              </button>
+              <button
+                className={`tab-btn ${activeTab === 'controllers' ? 'active' : ''}`}
+                onClick={() => setActiveTab('controllers')}
+              >
+                <Sliders size={15} color="var(--color-emerald)" />
+                Estúdio de Controladores (Capítulo 3)
+              </button>
+            </div>
+
+            <div
+              className="solution-stats"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontSize: '0.825rem',
+                color: 'var(--text-muted)',
+              }}
             >
-              <Layers size={15} color="var(--color-cyan)" />
-              Passo a Passo (10 Passos)
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'tester' ? 'active' : ''}`}
-              onClick={() => setActiveTab('tester')}
-            >
-              <Target size={15} color="var(--color-purple)" />
-              Testador de Ponto (Seção 2.4)
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'controllers' ? 'active' : ''}`}
-              onClick={() => setActiveTab('controllers')}
-            >
-              <Sliders size={15} color="var(--color-emerald)" />
-              Estúdio de Controladores (Capítulo 3)
-            </button>
+              <span>
+                Pólos: <strong>{solution.nP}</strong>
+              </span>
+              <span>•</span>
+              <span>
+                Zeros: <strong>{solution.nZ}</strong>
+              </span>
+              <span>•</span>
+              <span>
+                Ramos: <strong>{solution.nP}</strong>
+              </span>
+            </div>
           </div>
 
-          <div className="solution-stats" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-            <span>Pólos: <strong>{solution.nP}</strong></span>
-            <span>•</span>
-            <span>Zeros: <strong>{solution.nZ}</strong></span>
-            <span>•</span>
-            <span>Ramos: <strong>{solution.nP}</strong></span>
-          </div>
-        </div>
-
-        {/* TAB 1: 10 Steps */}
-        {activeTab === 'steps' && (
-          <div className="step-card-container">
-            {/* Step Navigation Bar */}
-            <StepNavigator
-              steps={solution.steps}
-              currentStepIndex={currentStepIndex}
-              onSelectStep={setCurrentStepIndex}
-              viewAllMode={viewAllMode}
-              onToggleViewAll={() => setViewAllMode((prev) => !prev)}
-            />
-
-            {/* Steps Rendering */}
-            {viewAllMode ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                {solution.steps.map((step) => (
-                  <StepCard key={step.stepNumber} step={step} solution={solution} />
-                ))}
-              </div>
-            ) : (
-              <StepCard
-                step={solution.steps[currentStepIndex]}
-                solution={solution}
+          {/* TAB 1: 10 Steps */}
+          {activeTab === 'steps' && (
+            <div className="step-card-container">
+              {/* Step Navigation Bar */}
+              <StepNavigator
+                steps={solution.steps}
+                currentStepIndex={currentStepIndex}
+                onSelectStep={setCurrentStepIndex}
+                viewAllMode={viewAllMode}
+                onToggleViewAll={() => setViewAllMode(prev => !prev)}
               />
-            )}
-          </div>
-        )}
 
-        {/* TAB 2: Point Tester (Section 2.4) */}
-        {activeTab === 'tester' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <PointTester
-              solution={solution}
-              activeTestPoint={activeTestPoint}
-              onSetTestPoint={setActiveTestPoint}
-            />
-            {/* Interactive chart showing vectors to test point */}
-            <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              {/* Steps Rendering */}
+              {viewAllMode ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  {solution.steps.map(step => (
+                    <StepCard key={step.stepNumber} step={step} solution={solution} />
+                  ))}
+                </div>
+              ) : (
+                <StepCard step={solution.steps[currentStepIndex]} solution={solution} />
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: Point Tester (Section 2.4) */}
+          {activeTab === 'tester' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <PointTester solution={solution} activeTestPoint={activeTestPoint} onSetTestPoint={setActiveTestPoint} />
+              {/* Interactive chart showing vectors to test point */}
+              <div
+                className="glass-card"
+                style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                    Visualização Geométrica dos Vetores Angulares (θᵢ e ϕⱼ)
+                  </strong>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    Vetores tracejados conectam os pólos/zeros até o ponto s₁
+                  </span>
+                </div>
+                <LgrPlot solution={solution} stepNumber={10} testPoint={activeTestPoint} height={450} />
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: Controller Studio (Chapter 3) */}
+          {activeTab === 'controllers' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <ControllerStudio currentInput={inputData} onApplyController={handleApplyController} />
+              {/* Real-time root locus display with the applied controller */}
+              <div
+                className="glass-card"
+                style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+              >
                 <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                  Visualização Geométrica dos Vetores Angulares (θᵢ e ϕⱼ)
+                  Lugar Geométrico das Raízes do Sistema Compensado
                 </strong>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Vetores tracejados conectam os pólos/zeros até o ponto s₁
-                </span>
+                <LgrPlot solution={solution} stepNumber={10} height={420} />
               </div>
-              <LgrPlot
-                solution={solution}
-                stepNumber={10}
-                testPoint={activeTestPoint}
-                height={450}
-              />
             </div>
-          </div>
-        )}
-
-        {/* TAB 3: Controller Studio (Chapter 3) */}
-        {activeTab === 'controllers' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <ControllerStudio
-              currentInput={inputData}
-              onApplyController={handleApplyController}
-            />
-            {/* Real-time root locus display with the applied controller */}
-            <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                Lugar Geométrico das Raízes do Sistema Compensado
-              </strong>
-              <LgrPlot solution={solution} stepNumber={10} height={420} />
-            </div>
-          </div>
-        )}
+          )}
         </div>
-        <div hidden={unit !== 3}><EspacoEstados /></div>
-        {visitedControladores && <Suspense fallback={<p role="status">Carregando segunda unidade…</p>}><ProjetoControladores ativo={unit === 2} planta={inputData} aoAplicar={handleDesign} /></Suspense>}
+        <div hidden={unit !== 3}>
+          <EspacoEstados />
+        </div>
+        {visitedControladores && (
+          <Suspense fallback={<p role="status">Carregando segunda unidade…</p>}>
+            <ProjetoControladores ativo={unit === 2} planta={inputData} aoAplicar={handleDesign} />
+          </Suspense>
+        )}
       </main>
 
       {/* Footer */}
@@ -258,18 +314,12 @@ export const App: React.FC = () => {
       </footer>
 
       {/* Modals */}
-      <PresetsModal
-        isOpen={isPresetsOpen}
-        onClose={() => setIsPresetsOpen(false)}
-        onSelectPreset={handleApplyPreset}
-      />
+      <PresetsModal isOpen={isPresetsOpen} onClose={() => setIsPresetsOpen(false)} onSelectPreset={handleApplyPreset} />
 
-      <DocModal
-        isOpen={isDocOpen}
-        onClose={() => setIsDocOpen(false)}
-      />
+      <DocModal isOpen={isDocOpen} onClose={() => setIsDocOpen(false)} />
     </div>
   );
 };
 
 export default App;
+

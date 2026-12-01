@@ -39,15 +39,24 @@ export function resolverEstado(e: ExercicioEstados, lista: 2 | 3 | 4, t = 1) {
   const target = e.p ? coeficientes(e.p, augmented.length) : undefined;
   const feedback = target ? projeto(augmented, input, target) : null;
   const incrementalFeedback = incremental && target ? projeto(incremental, incrementalInput, target) : null;
-  const conversion = lista === 4 ? [...add(a, eye(n), -1).map((r, i) => [...r, b[i][0]]), [...mul(c, a)[0], mul(c, b)[0][0]]] : null;
-  const incrementalGains = incrementalFeedback && conversion && reduce(conversion).rank === n + 1
-    ? mul([incrementalFeedback.k[0].map((v, i) => v + (i === n ? 1 : 0))], inv(conversion)) : null;
+  const conversion =
+    lista === 4 ? [...add(a, eye(n), -1).map((r, i) => [...r, b[i][0]]), [...mul(c, a)[0], mul(c, b)[0][0]]] : null;
+  const incrementalGains =
+    incrementalFeedback && conversion && reduce(conversion).rank === n + 1
+      ? mul([incrementalFeedback.k[0].map((v, i) => v + (i === n ? 1 : 0))], inv(conversion))
+      : null;
   const observerTarget = e.o ? coeficientes(e.o, n) : undefined;
   const dual = observerTarget ? projeto(tr(a), tr(c), observerTarget) : null;
   const l = dual ? tr(dual.k).map(r => r.map(x => -x)) : null;
   const observer = l ? add(a, mul(l, c), -1) : null;
   return {
-    servoTest, servoRank, incremental, incrementalInput, incrementalFeedback, conversion, incrementalGains,
+    servoTest,
+    servoRank,
+    incremental,
+    incrementalInput,
+    incrementalFeedback,
+    conversion,
+    incrementalGains,
     original,
     a,
     b,
@@ -71,3 +80,4 @@ export function resolverEstado(e: ExercicioEstados, lista: 2 | 3 | 4, t = 1) {
   };
 }
 export type SolucaoEstado = ReturnType<typeof resolverEstado>;
+

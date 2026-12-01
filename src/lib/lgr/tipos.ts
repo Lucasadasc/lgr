@@ -14,3 +14,4 @@ export interface Cruzamento {
   K: number;
   w: number;
 }
+

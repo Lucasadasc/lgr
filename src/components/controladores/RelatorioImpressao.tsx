@@ -1,3 +1,4 @@
+import { tituloQuestaoPdf } from '../OpcoesPdfModal';
 import { MemoriaPersonalizada } from './PassosPersonalizado';
 import MemoriaDiscretizacao from './MemoriaDiscretizacao';
 import type { ReactNode } from 'react';
@@ -81,11 +82,15 @@ function GraficoImpresso({ resolucao }: { resolucao: ResolucaoImpressao }) {
 function Pagina({
   resolucao,
   pagina,
+  questaoUnica,
+  numeroQuestao,
   total,
   children,
 }: {
   resolucao: ResolucaoImpressao;
   pagina: number;
+  questaoUnica: boolean;
+  numeroQuestao?: number;
   total: number;
   children: ReactNode;
 }) {
@@ -95,12 +100,12 @@ function Pagina({
         <p>DCA-3701.0 · Projeto de sistemas de controle · 2026.2</p>
         <p>
           <strong>
-            {LISTAS_CONTROLADORES.find(l => l.id === resolucao.lista)?.titulo ?? 'Projeto de controlador'} · Lucas
+            {!questaoUnica && `${LISTAS_CONTROLADORES.find(l => l.id === resolucao.lista)?.titulo ?? 'Projeto de controlador'} · `}Lucas
             Augusto da Silva Cardoso
           </strong>
         </p>
       </header>
-      <h2>{resolucao.titulo}</h2>
+      <h2>{tituloQuestaoPdf(resolucao.titulo, questaoUnica, numeroQuestao)}</h2>
       <div className="corpo-resolucao">{children}</div>
       <footer className="rodape-resolucao">
         <span>Resolução com o aplicativo LGR e projeto de controladores</span>
@@ -112,7 +117,7 @@ function Pagina({
   );
 }
 
-export default function RelatorioImpressao({ resolucoes }: { resolucoes: ResolucaoImpressao[] }) {
+export default function RelatorioImpressao({ resolucoes, numeroQuestao }: { resolucoes: ResolucaoImpressao[]; numeroQuestao?: number }) {
   const total = resolucoes.reduce((s, r) => s + quantidadePaginas(r), 0);
   return (
     <section className="relatorio-impressao" aria-label="Resoluções para impressão">
@@ -138,7 +143,7 @@ export default function RelatorioImpressao({ resolucoes }: { resolucoes: Resoluc
           .join('; ');
         return (
           <div className="questao-impressa" key={resolucao.id}>
-            <Pagina resolucao={resolucao} pagina={primeiraPagina} total={total}>
+            <Pagina questaoUnica={resolucoes.length === 1} numeroQuestao={numeroQuestao} resolucao={resolucao} pagina={primeiraPagina} total={total}>
               <section>
                 <p>{resolucao.enunciado}</p>
                 <Formula latex={`G(s)=${tf(r.entrada.G)},\\qquad H(s)=${tf(r.entrada.H)}`} />
@@ -218,7 +223,7 @@ export default function RelatorioImpressao({ resolucoes }: { resolucoes: Resoluc
                 </>
               )}
             </Pagina>
-            <Pagina resolucao={resolucao} pagina={primeiraPagina + 1} total={total}>
+            <Pagina questaoUnica={resolucoes.length === 1} numeroQuestao={numeroQuestao} resolucao={resolucao} pagina={primeiraPagina + 1} total={total}>
               <section>
                 <h3>4. Escrever o controlador final</h3>
                 {r.tipo === 'classico' ? (
@@ -309,6 +314,7 @@ export default function RelatorioImpressao({ resolucoes }: { resolucoes: Resoluc
                 (_, parte) => (
                   <Pagina
                     key={`memoria-${parte}`}
+                    questaoUnica={resolucoes.length === 1} numeroQuestao={numeroQuestao}
                     resolucao={resolucao}
                     pagina={primeiraPagina + 2 + parte}
                     total={total}
@@ -327,7 +333,7 @@ export default function RelatorioImpressao({ resolucoes }: { resolucoes: Resoluc
                 ),
               )}
             {resolucao.discretizacao && (
-              <Pagina resolucao={resolucao} pagina={primeiraPagina + quantidadePaginas(resolucao) - 1} total={total}>
+              <Pagina questaoUnica={resolucoes.length === 1} numeroQuestao={numeroQuestao} resolucao={resolucao} pagina={primeiraPagina + quantidadePaginas(resolucao) - 1} total={total}>
                 <DiscretizacaoImpressa discretizacao={resolucao.discretizacao} />
               </Pagina>
             )}

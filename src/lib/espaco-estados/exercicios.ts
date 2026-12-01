@@ -49,14 +49,25 @@ export const listasEstados: Record<2 | 3 | 4, ExercicioEstados[]> = {
   4: [
     {
       titulo: 'Questão 1 · Discretização e seguidor de degrau',
-      enunciado: 'Para G(s) = (3s − 2)/(s² + s), obtenha a forma canônica controlável, discretize com T = 1 s e projete um seguidor de degrau com polos 0,5 ± 0,2i e −0,1.',
-      a: '', b: '', c: '', num: '3 -2', den: '1 1 0', canonica: 'controlavel',
-      discretizar: true, p: '1 -0.9 0.19 0.029',
+      enunciado:
+        'Para G(s) = (3s − 2)/(s² + s), obtenha a forma canônica controlável, discretize com T = 1 s e projete um seguidor de degrau com polos 0,5 ± 0,2i e −0,1.',
+      a: '',
+      b: '',
+      c: '',
+      num: '3 -2',
+      den: '1 1 0',
+      canonica: 'controlavel',
+      discretizar: true,
+      p: '1 -0.9 0.19 0.029',
     },
     {
       titulo: 'Questão 2 · Viabilidade do seguidor discreto',
-      enunciado: 'Para G = [[1, 0, 2], [0, 1, 0], [2, 3, −1]], H = [−1, 2, 0]ᵀ e C = [1, 0, 1], verifique se é possível projetar um seguidor de degrau com polos ±0,5 ± 0,5i (quatro combinações).',
-      a: '1 0 2\n0 1 0\n2 3 -1', b: '-1\n2\n0', c: '1 0 1', p: '1 0 0 0 0.25',
+      enunciado:
+        'Para G = [[1, 0, 2], [0, 1, 0], [2, 3, −1]], H = [−1, 2, 0]ᵀ e C = [1, 0, 1], verifique se é possível projetar um seguidor de degrau com polos ±0,5 ± 0,5i (quatro combinações).',
+      a: '1 0 2\n0 1 0\n2 3 -1',
+      b: '-1\n2\n0',
+      c: '1 0 1',
+      p: '1 0 0 0 0.25',
     },
   ],
   3: [
@@ -91,3 +102,4 @@ export const listasEstados: Record<2 | 3 | 4, ExercicioEstados[]> = {
     },
   ],
 };
+

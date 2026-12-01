@@ -18,7 +18,8 @@ export const PRESETS: PresetItem[] = [
     id: 'exemplo-2',
     category: 'exemplo',
     name: 'Exemplo 2 (Apostila): 4 Pólos e 1 Zero Reais',
-    description: 'G(s)H(s) = K(s + 1) / [s(s + 2)(s + 4)^2] — Pólo duplo em s = -4, 3 assíntotas a 60°, 180°, 300° com σ_A = -3.',
+    description:
+      'G(s)H(s) = K(s + 1) / [s(s + 2)(s + 4)^2] — Pólo duplo em s = -4, 3 assíntotas a 60°, 180°, 300° com σ_A = -3.',
     gNum: '1, 1',
     gDen: '1, 10, 32, 32, 0', // s(s+2)(s+4)^2 = s^4 + 10s^3 + 32s^2 + 32s
     hNum: '1',
@@ -30,7 +31,8 @@ export const PRESETS: PresetItem[] = [
     id: 'exemplo-3',
     category: 'exemplo',
     name: 'Exemplo 3 (Apostila): 2 Pólos Reais e 2 Pólos Complexos',
-    description: 'G(s)H(s) = K / [s(s + 4)(s^2 + 8s + 32)] — Pólos em 0, -4, -4±4j. Cruzamento jω em s = ±3.266j com K_lim = 568.89.',
+    description:
+      'G(s)H(s) = K / [s(s + 4)(s^2 + 8s + 32)] — Pólos em 0, -4, -4±4j. Cruzamento jω em s = ±3.266j com K_lim = 568.89.',
     gNum: '1',
     gDen: '1, 12, 64, 128, 0', // s(s+4)(s^2+8s+32) = s^4 + 12s^3 + 64s^2 + 128s
     hNum: '1',
@@ -159,3 +161,4 @@ export const PRESETS: PresetItem[] = [
     kDefault: 30,
   },
 ];
+

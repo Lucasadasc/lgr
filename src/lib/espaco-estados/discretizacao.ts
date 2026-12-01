@@ -22,3 +22,4 @@ export function zoh(a: M, b: M, t: number) {
   const exp = exponencial(augmented.map(r => r.map(x => x * t)));
   return { a: exp.slice(0, n).map(r => r.slice(0, n)), b: exp.slice(0, n).map(r => [r[n]]) };
 }
+

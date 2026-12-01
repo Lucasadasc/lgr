@@ -17,13 +17,12 @@ export function parsePolynomialInput(input: string): Polynomial {
 
   // 1. Check if it's purely comma or space separated numbers
   // e.g. "1, 4, 0" or "1, -2.5, 3"
-  const isNumericList = /^[-+]?([0-9]+(\.[0-9]+)?|[0-9]*\.[0-9]+)(\s*,\s*[-+]?([0-9]+(\.[0-9]+)?|[0-9]*\.[0-9]+))*$/.test(
-    clean
-  );
+  const isNumericList =
+    /^[-+]?([0-9]+(\.[0-9]+)?|[0-9]*\.[0-9]+)(\s*,\s*[-+]?([0-9]+(\.[0-9]+)?|[0-9]*\.[0-9]+))*$/.test(clean);
 
   if (isNumericList && clean.includes(',')) {
-    const coeffs = clean.split(',').map((s) => parseFloat(s.trim()));
-    if (coeffs.every((c) => !isNaN(c))) {
+    const coeffs = clean.split(',').map(s => parseFloat(s.trim()));
+    if (coeffs.every(c => !isNaN(c))) {
       return new Polynomial(coeffs);
     }
   }
@@ -31,7 +30,7 @@ export function parsePolynomialInput(input: string): Polynomial {
   // 2. Check if it's space-separated numbers without variable s
   if (!clean.toLowerCase().includes('s')) {
     const parts = clean.split(/[\s,]+/).map(Number);
-    if (parts.length > 0 && parts.every((p) => !isNaN(p))) {
+    if (parts.length > 0 && parts.every(p => !isNaN(p))) {
       return new Polynomial(parts);
     }
   }
@@ -57,7 +56,10 @@ export function parseRootsToPolynomial(rootsStr: string, gain: number = 1): Poly
     return new Polynomial([gain]);
   }
 
-  const items = rootsStr.split(',').map((s) => s.trim()).filter(Boolean);
+  const items = rootsStr
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
   let poly = new Polynomial([gain]);
 
   for (const item of items) {
@@ -195,3 +197,4 @@ function parseStandardPolynomial(polyStr: string): Polynomial {
 
   return new Polynomial(coeffs.length > 0 ? coeffs : [1]);
 }
+

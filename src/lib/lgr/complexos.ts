@@ -1,4 +1,4 @@
-import type { Complex } from "./tipos";
+import type { Complex } from './tipos';
 
 export function criarComplexo(re: number, im = 0): Complex {
   return { re, im };
@@ -38,3 +38,4 @@ export function anguloEmGraus(z: Complex): number {
 export function ehNumeroReal(z: Complex, tolerancia = 1e-6): boolean {
   return Math.abs(z.im) < tolerancia;
 }
+

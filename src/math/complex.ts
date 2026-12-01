@@ -26,10 +26,7 @@ export class Complex {
 
   mul(other: Complex | number): Complex {
     const o = Complex.from(other);
-    return new Complex(
-      this.re * o.re - this.im * o.im,
-      this.re * o.im + this.im * o.re
-    );
+    return new Complex(this.re * o.re - this.im * o.im, this.re * o.im + this.im * o.re);
   }
 
   div(other: Complex | number): Complex {
@@ -38,10 +35,7 @@ export class Complex {
     if (denom === 0) {
       return new Complex(Infinity, Infinity);
     }
-    return new Complex(
-      (this.re * o.re + this.im * o.im) / denom,
-      (this.im * o.re - this.re * o.im) / denom
-    );
+    return new Complex((this.re * o.re + this.im * o.im) / denom, (this.im * o.re - this.re * o.im) / denom);
   }
 
   abs(): number {
@@ -70,10 +64,7 @@ export class Complex {
   sqrt(): Complex {
     const r = this.abs();
     const theta = this.argRad();
-    return new Complex(
-      Math.sqrt(r) * Math.cos(theta / 2),
-      Math.sqrt(r) * Math.sin(theta / 2)
-    );
+    return new Complex(Math.sqrt(r) * Math.cos(theta / 2), Math.sqrt(r) * Math.sin(theta / 2));
   }
 
   pow(n: number): Complex {
@@ -126,3 +117,4 @@ export class Complex {
     return `${reStr} ${sign} ${imVal}j`;
   }
 }
+
